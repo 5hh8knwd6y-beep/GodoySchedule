@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GodoySchedule</title>
+
+  <!-- Relative paths so repo root & Pages always match -->
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=9" />
+  <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png?v=9" />
+  <link rel="icon" type="image/png" sizes="180x180" href="./apple-touch-icon.png?v=9" />
+  <link rel="manifest" href="./manifest.json?v=9" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="GodoySchedule" />
+  <meta name="theme-color" content="#090d0c" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: #090d0c;
+      color: #e5e7eb;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .exercise-card.completed {
+      border-color: rgba(16, 185, 129, 0.45);
+      background-color: rgba(16, 185, 129, 0.08);
+    }
+    .exercise-card.completed .exercise-title {
+      text-decoration: line-through;
+      color: #9ca3af;
+    }
+    .chat-bubble-user {
+      background: linear-gradient(135deg, #10b981, #0d9488);
+      color: #052e16;
+    }
+    .chat-bubble-ai {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #e5e7eb;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-[#090d0c] text-gray-100 antialiased pb-20">
+
+  <!-- Sticky Top Header + Term Switcher -->
+  <header class="sticky top-0 z-30 border-b border-white/10 bg-[#090d0c]/90 backdrop-blur-md">
+    <div class="mx-auto max-w-2xl px-4 py-3 flex flex-col gap-2.5">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <img
+            id="headerIconImg"
+            src="./apple-touch-icon.png?v=9"
+            data-fallback="data:image/png;base64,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"
+            alt="GodoySchedule icon"
+            class="h-9 w-9 shrink-0 rounded-xl object-cover border border-emerald-500/30 shadow-lg shadow-emerald-900/40"
+          />
+          <div class="min-w-0">
+            <h1 class="text-sm sm:text-base font-bold tracking-tight text-white leading-tight truncate">GodoySchedule</h1>
+            <p id="headerSubtitle" class="text-[11px] text-emerald-400 font-medium truncate">WVC: Jan 4–28, 2027 &bull; SJSU: Jan 25–May 17, 2027</p>
+          </div>
+        </div>
+        <span class="shrink-0 inline-flex items-center gap-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-1 text-[11px] font-semibold text-emerald-300">
+          <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
+          <span id="currentDayLabel">Loading...</span>
+        </span>
+      </div>
+
+      <!-- 3-Way Term Mode Switcher -->
+      <div class="grid grid-cols-3 gap-1.5 rounded-xl bg-white/[0.04] p-1 border border-white/10" role="tablist" aria-label="Academic Term Switcher">
+        <button id="termAutoBtn" type="button" class="rounded-lg py-1.5 text-xs font-bold transition active:scale-[0.98]">Auto (By Date)</button>
+        <button id="termWinterBtn" type="button" class="rounded-lg py-1.5 text-xs font-bold transition active:scale-[0.98]">WVC (Jan 4–28)</button>
+        <button id="termSpringBtn" type="button" class="rounded-lg py-1.5 text-xs font-bold transition active:scale-[0.98]">SJSU (Jan 25–May 17)</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-2xl px-4 pt-4 space-y-6">
+    <!-- Quick Apple Maps Directions -->
+    <section aria-label="Quick Apple Maps Directions" class="rounded-2xl border border-white/10 bg-white/[0.03] p-3.5 shadow-xl shadow-black/30">
+      <div class="flex items-center justify-between mb-2.5">
+        <h2 class="text-xs font-semibold uppercase tracking-wider text-gray-400">Quick Apple Maps Directions</h2>
+        <span class="text-[10px] text-gray-500">4 Fixed Spots</span>
+      </div>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+        <a href="https://maps.apple.com/?daddr=532%20Lochridge%20Dr,%20San%20Jose,%20CA" target="_blank" rel="noopener noreferrer" class="rounded-xl border border-white/10 bg-white/[0.04] hover:bg-teal-500/15 p-2.5 transition">
+          <div class="text-xs font-semibold text-white truncate">Home</div>
+          <div class="text-[10px] text-gray-400 truncate">532 Lochridge Dr</div>
+        </a>
+        <a href="https://maps.apple.com/?daddr=South%20Parking%20Lot%20SJSU,%20San%20Jose,%20CA" target="_blank" rel="noopener noreferrer" class="rounded-xl border border-white/10 bg-white/[0.04] hover:bg-pink-500/15 p-2.5 transition">
+          <div class="text-xs font-semibold text-white truncate">GF / South SJSU Lot</div>
+          <div class="text-[10px] text-gray-400 truncate">South Parking Lot</div>
+        </a>
+        <a href="https://maps.apple.com/?daddr=963%20Ames%20Dr,%20Milpitas,%20CA" target="_blank" rel="noopener noreferrer" class="rounded-xl border border-white/10 bg-white/[0.04] hover:bg-amber-500/15 p-2.5 transition">
+          <div class="text-xs font-semibold text-white truncate">Work</div>
+          <div class="text-[10px] text-gray-400 truncate">963 Ames Dr</div>
+        </a>
+        <a href="https://maps.apple.com/?daddr=24%20Hour%20Fitness,%20Milpitas,%20CA" target="_blank" rel="noopener noreferrer" class="rounded-xl border border-white/10 bg-white/[0.04] hover:bg-emerald-500/15 p-2.5 transition">
+          <div class="text-xs font-semibold text-white truncate">Gym</div>
+          <div class="text-[10px] text-gray-400 truncate">24 Hr Milpitas</div>
+        </a>
+      </div>
+    </section>
+
+    <!-- Nav Tabs (Canvas Feeds removed) -->
+    <nav class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5" aria-label="Planner Views">
+      <button data-view="planner" class="view-tab shrink-0 rounded-xl px-3.5 py-2 text-xs font-bold border transition bg-emerald-500 text-gray-950 border-emerald-400">Planner &amp; Gym</button>
+      <button data-view="money" class="view-tab shrink-0 rounded-xl px-3.5 py-2 text-xs font-bold border transition bg-white/[0.04] text-gray-300 border-white/10">Paycheck &amp; Banks</button>
+      <button data-view="assistant" class="view-tab shrink-0 rounded-xl px-3.5 py-2 text-xs font-bold border transition bg-white/[0.04] text-gray-300 border-white/10">AI Assistant</button>
+    </nav>
+
+    <div id="view-planner" class="view-panel space-y-6">
+      <div class="rounded-xl border border-emerald-500/30 bg-emerald-950/25 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div id="termMilestoneText" class="text-emerald-200"></div>
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <button id="jumpJan4Btn" type="button" class="rounded-md bg-teal-500/20 border border-teal-400/30 px-2 py-0.5 text-[10px] font-bold text-teal-200">WVC Start (Jan 4)</button>
+          <button id="jumpJan25Btn" type="button" class="rounded-md bg-sky-500/20 border border-sky-400/30 px-2 py-0.5 text-[10px] font-bold text-sky-200">SJSU Start (Jan 25)</button>
+          <button id="jumpJan28Btn" type="button" class="rounded-md bg-amber-500/20 border border-amber-400/30 px-2 py-0.5 text-[10px] font-bold text-amber-200">WVC End (Jan 28)</button>
+          <button id="jumpMay17Btn" type="button" class="rounded-md bg-emerald-500/20 border border-emerald-400/30 px-2 py-0.5 text-[10px] font-bold text-emerald-200">SJSU End (May 17)</button>
+        </div>
+      </div>
+
+      <section class="space-y-3">
+        <div id="overrideBanner" class="hidden rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 flex items-center justify-between gap-2">
+          <div class="text-xs text-amber-200"><strong>Manual Term Lock:</strong> <span id="overrideWeekLabel"></span></div>
+          <button id="resetScheduleBtn" type="button" class="rounded-lg bg-amber-500/20 border border-amber-400/40 px-2.5 py-1 text-[11px] font-bold text-amber-200">Auto Date</button>
+        </div>
+
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 id="scheduleTitle" class="text-sm font-bold text-white">Schedule</h2>
+            <p id="selectedDateSubtitle" class="text-[11px] text-emerald-400 font-medium mt-0.5"></p>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span id="termBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/40"></span>
+            <span id="daySummaryTag" class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-teal-500/15 text-teal-300 border border-teal-500/25"></span>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between rounded-xl border border-white/10 bg-white/[0.03] px-2 py-1.5">
+          <button id="prevWeekBtn" type="button" class="rounded-lg border border-white/10 bg-white/[0.05] px-2.5 py-1 text-[11px] font-semibold text-gray-200">&lsaquo; Prev Sat</button>
+          <div class="flex items-center gap-2">
+            <span id="weekRangeLabel" class="text-[11px] font-semibold text-gray-300 tabular-nums"></span>
+            <button id="jumpTodayBtn" type="button" class="rounded-md bg-emerald-500/20 border border-emerald-500/35 px-2 py-0.5 text-[10px] font-bold text-emerald-300">Today</button>
+          </div>
+          <button id="nextWeekBtn" type="button" class="rounded-lg border border-white/10 bg-white/[0.05] px-2.5 py-1 text-[11px] font-semibold text-gray-200">Next Sat &rsaquo;</button>
+        </div>
+
+        <div id="dayTabs" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1" role="tablist"></div>
+        <div id="scheduleCard" class="rounded-2xl border border-white/10 bg-white/[0.03] p-4 space-y-2.5"></div>
+      </section>
+
+      <section class="space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-sm font-bold text-white">3-Day Muscle &amp; Abs Plan</h2>
+            <p class="text-[11px] text-gray-400">Upper A, Lower &amp; Core, Upper B</p>
+          </div>
+          <button id="resetWorkoutBtn" type="button" class="text-[11px] font-medium text-gray-400 border border-white/10 rounded-lg px-2.5 py-1.5">Reset Day</button>
+        </div>
+        <div id="workoutTabs" class="grid grid-cols-3 gap-2"></div>
+        <div class="rounded-xl border border-white/10 bg-white/[0.02] p-3">
+          <div class="flex items-center justify-between text-xs mb-1.5">
+            <span id="workoutProgressLabel" class="font-medium text-gray-300">0 of 5 completed</span>
+            <span id="workoutProgressPct" class="font-bold text-emerald-400">0%</span>
+          </div>
+          <div class="h-2 w-full rounded-full bg-white/10 overflow-hidden">
+            <div id="workoutProgressBar" class="h-full w-0 bg-gradient-to-r from-emerald-500 to-teal-400 rounded-full transition-all duration-300"></div>
+          </div>
+        </div>
+        <div id="exerciseList" class="space-y-2"></div>
+      </section>
+
+      <section class="rounded-2xl border border-teal-500/25 bg-gradient-to-br from-teal-950/40 via-[#0d1413] to-[#0b1110] p-4">
+        <div class="flex items-start justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-sm font-bold text-white">Sauna Timer</h2>
+            <p class="text-[11px] text-teal-200/70">16–20 oz water after</p>
+          </div>
+          <div class="flex gap-1.5">
+            <button data-sauna-mins="10" class="sauna-preset rounded-lg border border-white/10 bg-white/5 px-2.5 py-1 text-xs font-semibold text-gray-200">10m</button>
+            <button data-sauna-mins="12" class="sauna-preset rounded-lg border border-teal-400/50 bg-teal-500/20 px-2.5 py-1 text-xs font-semibold text-teal-200">12m</button>
+            <button data-sauna-mins="15" class="sauna-preset rounded-lg border border-white/10 bg-white/5 px-2.5 py-1 text-xs font-semibold text-gray-200">15m</button>
+          </div>
+        </div>
+        <div class="flex items-center justify-between gap-4 py-2">
+          <div id="saunaDisplay" class="text-5xl font-extrabold tabular-nums text-white">12:00</div>
+          <div class="flex items-center gap-2">
+            <button id="saunaStartBtn" type="button" class="rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-gray-950 font-bold text-sm px-6 py-2.5">Start</button>
+            <button id="saunaResetBtn" type="button" class="rounded-xl border border-white/15 bg-white/5 text-gray-200 font-semibold text-sm px-4 py-2.5">Reset</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <section id="view-money" class="view-panel hidden space-y-4">
+      <div class="rounded-2xl border border-emerald-500/25 bg-white/[0.03] p-4 space-y-4">
+        <h2 class="text-sm font-bold text-white">Paycheck Split Calculator</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="paycheckInput" class="block text-[11px] font-semibold text-gray-300 mb-1">Paycheck Amount ($)</label>
+            <input id="paycheckInput" type="number" min="0" step="10" value="1100" class="w-full rounded-xl bg-white/[0.07] border border-white/15 px-3.5 py-2.5 text-base font-bold text-white tabular-nums" />
+          </div>
+          <div>
+            <label for="gasTanksInput" class="block text-[11px] font-semibold text-gray-300 mb-1">Gas Tanks (~$45/tank)</label>
+            <input id="gasTanksInput" type="number" min="0" max="6" step="1" value="1" class="w-full rounded-xl bg-white/[0.07] border border-white/15 px-3.5 py-2.5 text-base font-bold text-amber-300 tabular-nums" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="rounded-xl border border-sky-500/25 bg-sky-500/10 p-3"><div class="text-[10px] font-bold uppercase text-sky-300">Stocks</div><div id="outStocks" class="text-xl font-extrabold text-white tabular-nums">$50.00</div></div>
+          <div class="rounded-xl border border-indigo-500/25 bg-indigo-500/10 p-3"><div class="text-[10px] font-bold uppercase text-indigo-300">Roth IRA</div><div id="outRoth" class="text-xl font-extrabold text-white tabular-nums">$50.00</div></div>
+          <div class="rounded-xl border border-emerald-500/25 bg-emerald-500/10 p-3"><div class="text-[10px] font-bold uppercase text-emerald-300">EverBank</div><div id="outEverbank" class="text-xl font-extrabold text-white tabular-nums">$450.00</div></div>
+          <div class="rounded-xl border border-amber-500/25 bg-amber-500/10 p-3"><div class="text-[10px] font-bold uppercase text-amber-300">Spend / BofA</div><div id="outSpend" class="text-xl font-extrabold text-white tabular-nums">$550.00</div></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-assistant" class="view-panel hidden space-y-3">
+      <div class="rounded-2xl border border-white/10 bg-white/[0.03] p-4 space-y-3">
+        <h2 class="text-sm font-bold text-white">AI Schedule Assistant</h2>
+        <div id="chatLog" class="space-y-2 max-h-64 overflow-y-auto"></div>
+        <div class="flex gap-2">
+          <input id="chatInput" type="text" placeholder="Ask about your term dates..." class="flex-1 rounded-xl bg-white/[0.06] border border-white/10 px-3 py-2 text-xs text-white" />
+          <button id="chatSendBtn" type="button" class="rounded-xl bg-emerald-500 text-gray-950 font-bold text-xs px-4 py-2">Send</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+  (() => {
+    const headerImg = document.getElementById('headerIconImg');
+    if (headerImg && headerImg.dataset.fallback) {
+      headerImg.addEventListener('error', () => {
+        headerImg.src = headerImg.dataset.fallback;
+      }, { once: true });
+    }
+
+    const TERMS = {
+      wvc: { id: 'wvc', label: 'Winter 2027 (WVC)', start: '2027-01-04', end: '2027-01-28', priority: 1 },
+      sjsu: { id: 'sjsu', label: 'Spring 2027 (SJSU)', start: '2027-01-25', end: '2027-05-17', priority: 2 },
+    };
+    const OVERRIDE_KEY = 'godoy_term_mode_v1';
+
+    function parseISO(iso) { const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d); }
+    function toISO(date) { return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`; }
+    function addDays(date, n) { const c = new Date(date.getFullYear(), date.getMonth(), date.getDate()); c.setDate(c.getDate() + n); return c; }
+    function getSaturdayOfWeek(date) { const d = new Date(date.getFullYear(), date.getMonth(), date.getDate()); const day = d.getDay(); d.setDate(d.getDate() + (day === 6 ? 0 : -(day + 1))); return d; }
+
+    function getTermMode() { try { return localStorage.getItem(OVERRIDE_KEY) || 'auto'; } catch { return 'auto'; } }
+    function setTermMode(m) { try { localStorage.setItem(OVERRIDE_KEY, m); } catch {} }
+
+    function resolveTermForDate(date, mode = getTermMode()) {
+      if (mode === 'wvc') return TERMS.wvc;
+      if (mode === 'sjsu') return TERMS.sjsu;
+      const iso = toISO(date);
+      if (iso >= TERMS.sjsu.start && iso <= TERMS.sjsu.end) return TERMS.sjsu;
+      if (iso >= TERMS.wvc.start && iso <= TERMS.wvc.end) return TERMS.wvc;
+      return iso >= TERMS.sjsu.start ? TERMS.sjsu : TERMS.wvc;
+    }
+
+    function getBlocksForDate(date, mode = getTermMode()) {
+      const iso = toISO(date);
+      const dow = date.getDay();
+      const activeTerm = resolveTermForDate(date, mode);
+      const wvcActive = mode === 'wvc' || (mode === 'auto' && iso >= TERMS.wvc.start && iso <= TERMS.wvc.end && activeTerm.id === 'wvc');
+      const sjsuActive = mode === 'sjsu' || (mode === 'auto' && iso >= TERMS.sjsu.start && iso <= TERMS.sjsu.end);
+      const items = [];
+      if (wvcActive) items.push({ time: '9:00 AM – 11:30 AM', title: 'West Valley (WVC) Winter Block', meta: 'Jan 4–28, 2027', tag: 'WVC', tone: 'teal' });
+      if (sjsuActive) items.push({ time: '12:30 PM – 3:15 PM', title: 'SJSU Spring 2027 Classes', meta: 'Jan 25–May 17, 2027 • Priority Handoff', tag: 'SJSU', tone: 'sky' });
+      if (!wvcActive && !sjsuActive) items.push({ time: 'Flexible', title: iso < TERMS.wvc.start ? 'Pre-Term Prep' : 'Post-Spring Transition', meta: 'WVC Jan 4–28 • SJSU Jan 25–May 17', tag: 'BREAK', tone: 'emerald' });
+      if (dow >= 1 && dow <= 5) items.push({ time: '4:00 PM – 7:00 PM', title: 'Work / Logistics', meta: '963 Ames Dr, Milpitas', tag: 'WORK', tone: 'amber' });
+      if ([1, 3, 5].includes(dow)) items.push({ time: '7:15 PM – 8:30 PM', title: '24 Hour Fitness + Sauna', meta: 'Lift + 10–15 min sauna', tag: 'GYM', tone: 'emerald' });
+      return items;
+    }
+
+    const today = new Date();
+    let weekStart = getSaturdayOfWeek(today);
+    let selectedDate = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+
+    const toneClasses = {
+      teal: 'bg-teal-500/15 text-teal-300 border-teal-500/30',
+      sky: 'bg-sky-500/15 text-sky-300 border-sky-500/30',
+      amber: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
+      emerald: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+    };
+
+    function renderSchedule() {
+      const mode = getTermMode();
+      const active = 'bg-emerald-500 text-gray-950';
+      const idle = 'text-gray-300 hover:bg-white/[0.06]';
+      document.getElementById('termAutoBtn').className = `rounded-lg py-1.5 text-xs font-bold transition ${mode === 'auto' ? active : idle}`;
+      document.getElementById('termWinterBtn').className = `rounded-lg py-1.5 text-xs font-bold transition ${mode === 'wvc' ? active : idle}`;
+      document.getElementById('termSpringBtn').className = `rounded-lg py-1.5 text-xs font-bold transition ${mode === 'sjsu' ? active : idle}`;
+      document.getElementById('overrideBanner').classList.toggle('hidden', mode === 'auto');
+      document.getElementById('overrideWeekLabel').textContent = mode === 'wvc' ? 'Locked to WVC (Jan 4–28, 2027)' : 'Locked to SJSU (Jan 25–May 17, 2027)';
+
+      document.getElementById('currentDayLabel').textContent = today.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+      const resolved = resolveTermForDate(selectedDate, mode);
+      const iso = toISO(selectedDate);
+      document.getElementById('termBadge').textContent = resolved.label;
+      document.getElementById('scheduleTitle').textContent = `${resolved.label} Schedule`;
+      document.getElementById('selectedDateSubtitle').textContent = selectedDate.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+
+      const ms = document.getElementById('termMilestoneText');
+      if (iso >= '2027-01-25' && iso <= '2027-01-28') ms.innerHTML = '<strong>Handoff Window (Jan 25–28):</strong> SJSU Spring takes priority; WVC ends Jan 28.';
+      else if (iso > '2027-01-28' && iso <= '2027-05-17') ms.innerHTML = '<strong>SJSU Spring Active:</strong> WVC ended Jan 28; SJSU runs through May 17, 2027.';
+      else ms.innerHTML = '<strong>Term Dates:</strong> WVC Jan 4–28, 2027 &bull; SJSU Jan 25–May 17, 2027.';
+
+      const weekEnd = addDays(weekStart, 6);
+      document.getElementById('weekRangeLabel').textContent = `${weekStart.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} – ${weekEnd.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`;
+
+      const tabs = document.getElementById('dayTabs');
+      tabs.innerHTML = '';
+      for (let i = 0; i < 7; i++) {
+        const d = addDays(weekStart, i);
+        const isSel = toISO(d) === iso;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `shrink-0 rounded-xl px-3 py-2 text-xs font-bold border transition ${isSel ? 'bg-emerald-500 text-gray-950 border-emerald-400' : 'bg-white/[0.04] text-gray-300 border-white/10'}`;
+        btn.textContent = `${d.toLocaleDateString('en-US', { weekday: 'short' })} ${d.getDate()}`;
+        btn.addEventListener('click', () => { selectedDate = d; renderSchedule(); });
+        tabs.appendChild(btn);
+      }
+
+      const blocks = getBlocksForDate(selectedDate, mode);
+      document.getElementById('daySummaryTag').textContent = `${blocks.length} blocks`;
+      document.getElementById('scheduleCard').innerHTML = blocks.map((b) => `
+        <div class="rounded-xl border border-white/10 bg-white/[0.03] p-3 flex items-start justify-between gap-3">
+          <div>
+            <div class="text-[11px] font-semibold text-emerald-300">${b.time}</div>
+            <div class="text-sm font-bold text-white">${b.title}</div>
+            <div class="text-xs text-gray-400 mt-0.5">${b.meta}</div>
+          </div>
+          <span class="shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full border ${toneClasses[b.tone] || toneClasses.emerald}">${b.tag}</span>
+        </div>
+      `).join('');
+    }
+
+    function jumpToISO(iso) { selectedDate = parseISO(iso); weekStart = getSaturdayOfWeek(selectedDate); renderSchedule(); }
+
+    document.getElementById('termAutoBtn').addEventListener('click', () => { setTermMode('auto'); renderSchedule(); });
+    document.getElementById('termWinterBtn').addEventListener('click', () => { setTermMode('wvc'); renderSchedule(); });
+    document.getElementById('termSpringBtn').addEventListener('click', () => { setTermMode('sjsu'); renderSchedule(); });
+    document.getElementById('resetScheduleBtn').addEventListener('click', () => { setTermMode('auto'); renderSchedule(); });
+    document.getElementById('prevWeekBtn').addEventListener('click', () => { weekStart = addDays(weekStart, -7); selectedDate = new Date(weekStart); renderSchedule(); });
+    document.getElementById('nextWeekBtn').addEventListener('click', () => { weekStart = addDays(weekStart, 7); selectedDate = new Date(weekStart); renderSchedule(); });
+    document.getElementById('jumpTodayBtn').addEventListener('click', () => { selectedDate = new Date(today.getFullYear(), today.getMonth(), today.getDate()); weekStart = getSaturdayOfWeek(selectedDate); renderSchedule(); });
+    document.getElementById('jumpJan4Btn').addEventListener('click', () => jumpToISO('2027-01-04'));
+    document.getElementById('jumpJan25Btn').addEventListener('click', () => jumpToISO('2027-01-25'));
+    document.getElementById('jumpJan28Btn').addEventListener('click', () => jumpToISO('2027-01-28'));
+    document.getElementById('jumpMay17Btn').addEventListener('click', () => jumpToISO('2027-05-17'));
+
+    document.querySelectorAll('.view-tab').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const target = tab.dataset.view;
+        document.querySelectorAll('.view-tab').forEach((t) => {
+          const active = t.dataset.view === target;
+          t.className = `view-tab shrink-0 rounded-xl px-3.5 py-2 text-xs font-bold border transition ${active ? 'bg-emerald-500 text-gray-950 border-emerald-400' : 'bg-white/[0.04] text-gray-300 border-white/10'}`;
+        });
+        document.querySelectorAll('.view-panel').forEach((p) => p.classList.toggle('hidden', p.id !== `view-${target}`));
+      });
+    });
+
+    const splits = [
+      { name: 'Upper A', items: ['Incline DB Press', 'Chest-Supported Row', 'Lateral Raises', 'Cable Tricep Pushdowns', 'Hanging Leg Raises'] },
+      { name: 'Lower & Core', items: ['Leg Press', 'Romanian Deadlift', 'Leg Curl', 'Standing Calf Raises', 'Cable Crunches'] },
+      { name: 'Upper B', items: ['Flat DB Bench', 'Lat Pulldown', 'Pec Deck', 'DB Curl', 'Ab Wheel'] },
+    ];
+    let splitIdx = 0;
+    const doneMap = {};
+
+    function renderWorkouts() {
+      const tabs = document.getElementById('workoutTabs');
+      tabs.innerHTML = splits.map((s, i) => `<button type="button" data-split="${i}" class="rounded-xl py-2 text-xs font-bold border transition ${i === splitIdx ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/50' : 'bg-white/[0.03] text-gray-400 border-white/10'}">${s.name}</button>`).join('');
+      tabs.querySelectorAll('button').forEach((btn) => btn.addEventListener('click', () => { splitIdx = Number(btn.dataset.split); renderWorkouts(); }));
+      const current = splits[splitIdx];
+      const list = document.getElementById('exerciseList');
+      list.innerHTML = current.items.map((name, idx) => {
+        const key = `${splitIdx}-${idx}`;
+        const done = !!doneMap[key];
+        return `<button type="button" data-key="${key}" class="exercise-card ${done ? 'completed' : ''} w-full text-left rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-2.5 flex items-center justify-between transition"><span class="exercise-title text-xs font-semibold text-white">${name}</span><span class="text-[11px] font-bold ${done ? 'text-emerald-400' : 'text-gray-500'}">${done ? 'Done' : 'Tap'}</span></button>`;
+      }).join('');
+      list.querySelectorAll('button').forEach((btn) => btn.addEventListener('click', () => { doneMap[btn.dataset.key] = !doneMap[btn.dataset.key]; renderWorkouts(); }));
+      const doneCount = current.items.filter((_, idx) => doneMap[`${splitIdx}-${idx}`]).length;
+      const pct = Math.round((doneCount / current.items.length) * 100);
+      document.getElementById('workoutProgressLabel').textContent = `${doneCount} of ${current.items.length} completed`;
+      document.getElementById('workoutProgressPct').textContent = `${pct}%`;
+      document.getElementById('workoutProgressBar').style.width = `${pct}%`;
+    }
+    document.getElementById('resetWorkoutBtn').addEventListener('click', () => { splits[splitIdx].items.forEach((_, idx) => delete doneMap[`${splitIdx}-${idx}`]); renderWorkouts(); });
+
+    let saunaSec = 12 * 60, saunaPresetSec = 12 * 60, saunaInterval = null;
+    function renderSauna() { document.getElementById('saunaDisplay').textContent = `${String(Math.floor(saunaSec / 60)).padStart(2, '0')}:${String(saunaSec % 60).padStart(2, '0')}`; }
+    document.querySelectorAll('.sauna-preset').forEach((btn) => btn.addEventListener('click', () => { clearInterval(saunaInterval); saunaInterval = null; saunaPresetSec = Number(btn.dataset.saunaMins) * 60; saunaSec = saunaPresetSec; document.getElementById('saunaStartBtn').textContent = 'Start'; renderSauna(); }));
+    document.getElementById('saunaStartBtn').addEventListener('click', (e) => {
+      if (saunaInterval) { clearInterval(saunaInterval); saunaInterval = null; e.target.textContent = 'Start'; return; }
+      e.target.textContent = 'Pause';
+      saunaInterval = setInterval(() => { if (saunaSec > 0) { saunaSec -= 1; renderSauna(); } else { clearInterval(saunaInterval); saunaInterval = null; e.target.textContent = 'Start'; } }, 1000);
+    });
+    document.getElementById('saunaResetBtn').addEventListener('click', () => { clearInterval(saunaInterval); saunaInterval = null; saunaSec = saunaPresetSec; document.getElementById('saunaStartBtn').textContent = 'Start'; renderSauna(); });
+
+    function renderPaycheck() {
+      const amt = Math.max(0, Number(document.getElementById('paycheckInput').value) || 0);
+      const tanks = Math.max(0, Number(document.getElementById('gasTanksInput').value) || 0);
+      const scale = amt / 1100;
+      document.getElementById('outStocks').textContent = `$${(50 * scale).toFixed(2)}`;
+      document.getElementById('outRoth').textContent = `$${(50 * scale).toFixed(2)}`;
+      document.getElementById('outEverbank').textContent = `$${(450 * scale).toFixed(2)}`;
+      document.getElementById('outSpend').textContent = `$${Math.max(0, amt - 550 * scale - tanks * 45).toFixed(2)}`;
+    }
+    document.getElementById('paycheckInput').addEventListener('input', renderPaycheck);
+    document.getElementById('gasTanksInput').addEventListener('input', renderPaycheck);
+
+    document.getElementById('chatSendBtn').addEventListener('click', () => {
+      const input = document.getElementById('chatInput');
+      const q = input.value.trim();
+      if (!q) return;
+      const log = document.getElementById('chatLog');
+      log.innerHTML += `<div class="rounded-xl px-3 py-2 text-xs chat-bubble-user ml-8 font-semibold">${q}</div>`;
+      input.value = '';
+      const active = resolveTermForDate(selectedDate, getTermMode());
+      log.innerHTML += `<div class="rounded-xl px-3 py-2 text-xs chat-bubble-ai mr-8">${toISO(selectedDate)} resolves to ${active.label}. WVC: Jan 4–28, 2027; SJSU: Jan 25–May 17, 2027.</div>`;
+      log.scrollTop = log.scrollHeight;
+    });
+
+    renderSchedule(); renderWorkouts(); renderSauna(); renderPaycheck();
+  })();
+  </script>
+</body>
+</html>
