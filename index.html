@@ -1,0 +1,1094 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GodoySchedule</title>
+
+  <!-- Relative paths so repo root & Pages always match -->
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=13" />
+  <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png?v=13" />
+  <link rel="icon" type="image/png" sizes="180x180" href="./apple-touch-icon.png?v=13" />
+  <link rel="manifest" href="./manifest.json?v=13" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="GodoySchedule" />
+  <meta name="theme-color" content="#090d0c" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: #090d0c;
+      color: #e5e7eb;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .exercise-card.completed {
+      border-color: rgba(16, 185, 129, 0.45);
+      background-color: rgba(16, 185, 129, 0.08);
+    }
+    .exercise-card.completed .exercise-title {
+      text-decoration: line-through;
+      color: #9ca3af;
+    }
+    .chat-bubble-user {
+      background: linear-gradient(135deg, #10b981, #0d9488);
+      color: #052e16;
+    }
+    .chat-bubble-ai {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #e5e7eb;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-[#090d0c] text-gray-100 antialiased pb-20">
+
+  <!-- Sticky Top Header + Term Switcher -->
+  <header class="sticky top-0 z-30 border-b border-white/10 bg-[#090d0c]/90 backdrop-blur-md">
+    <div class="mx-auto max-w-2xl px-4 py-3 flex flex-col gap-2.5">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <img
+            id="headerIconImg"
+            src="./apple-touch-icon.png?v=13"
+            data-fallback="data:image/png;base64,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"
+            alt="GodoySchedule icon"
+            class="h-9 w-9 shrink-0 rounded-xl object-cover border border-emerald-500/30 shadow-lg shadow-emerald-900/40"
+          />
+          <div class="min-w-0">
+            <h1 class="text-sm sm:text-base font-bold tracking-tight text-white leading-tight truncate">GodoySchedule</h1>
+            <p id="headerSubtitle" class="text-[11px] text-emerald-400 font-medium truncate">WVC: Jan 4–28, 2027 &bull; SJSU: Jan 25–May 17, 2027</p>
+          </div>
+        </div>
+        <span class="shrink-0 inline-flex items-center gap-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-1 text-[11px] font-semibold text-emerald-300">
+          <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
+          <span id="currentDayLabel">Loading...</span>
+        </span>
+      </div>
+
+      <!-- 3-Way Term Mode Switcher -->
+      <div class="grid grid-cols-3 gap-1.5 rounded-xl bg-white/[0.04] p-1 border border-white/10" role="tablist" aria-label="Academic Term Switcher">
+        <button id="termAutoBtn" type="button" class="rounded-lg py-1.5 text-xs font-bold transition active:scale-[0.98]">Auto (By Date)</button>
+        <button id="termWinterBtn" type="button" class="rounded-lg py-1.5 text-xs font-bold transition active:scale-[0.98]">WVC (Jan 4–28)</button>
+        <button id="termSpringBtn" type="button" class="rounded-lg py-1.5 text-xs font-bold transition active:scale-[0.98]">SJSU (Jan 25–May 17)</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-2xl px-4 pt-4 space-y-6">
+    <!-- Quick Apple Maps Directions -->
+    <section aria-label="Quick Apple Maps Directions" class="rounded-2xl border border-white/10 bg-white/[0.03] p-3.5 shadow-xl shadow-black/30">
+      <div class="flex items-center justify-between mb-2.5">
+        <h2 class="text-xs font-semibold uppercase tracking-wider text-gray-400">Quick Apple Maps Directions</h2>
+        <span class="text-[10px] text-gray-500">4 Fixed Spots</span>
+      </div>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+        <a href="https://maps.apple.com/?daddr=532%20Lochridge%20Dr,%20San%20Jose,%20CA" target="_blank" rel="noopener noreferrer" class="rounded-xl border border-white/10 bg-white/[0.04] hover:bg-teal-500/15 p-2.5 transition">
+          <div class="text-xs font-semibold text-white truncate">Home</div>
+          <div class="text-[10px] text-gray-400 truncate">532 Lochridge Dr</div>
+        </a>
+        <a href="https://maps.apple.com/?daddr=South%20Parking%20Lot%20SJSU,%20San%20Jose,%20CA" target="_blank" rel="noopener noreferrer" class="rounded-xl border border-white/10 bg-white/[0.04] hover:bg-pink-500/15 p-2.5 transition">
+          <div class="text-xs font-semibold text-white truncate">GF / South SJSU Lot</div>
+          <div class="text-[10px] text-gray-400 truncate">South Parking Lot</div>
+        </a>
+        <a href="https://maps.apple.com/?daddr=963%20Ames%20Dr,%20Milpitas,%20CA" target="_blank" rel="noopener noreferrer" class="rounded-xl border border-white/10 bg-white/[0.04] hover:bg-amber-500/15 p-2.5 transition">
+          <div class="text-xs font-semibold text-white truncate">Work</div>
+          <div class="text-[10px] text-gray-400 truncate">963 Ames Dr</div>
+        </a>
+        <a href="https://maps.apple.com/?daddr=24%20Hour%20Fitness,%20Milpitas,%20CA" target="_blank" rel="noopener noreferrer" class="rounded-xl border border-white/10 bg-white/[0.04] hover:bg-emerald-500/15 p-2.5 transition">
+          <div class="text-xs font-semibold text-white truncate">Gym</div>
+          <div class="text-[10px] text-gray-400 truncate">24 Hr Milpitas</div>
+        </a>
+      </div>
+    </section>
+
+    <!-- Nav Tabs (Canvas Feeds removed) -->
+    <nav class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5" aria-label="Planner Views">
+      <button data-view="planner" class="view-tab shrink-0 rounded-xl px-3.5 py-2 text-xs font-bold border transition bg-emerald-500 text-gray-950 border-emerald-400">Planner &amp; Gym</button>
+      <button data-view="notes" class="view-tab shrink-0 rounded-xl px-3.5 py-2 text-xs font-bold border transition bg-white/[0.04] text-gray-300 border-white/10">Notes</button>
+      <button data-view="books" class="view-tab shrink-0 rounded-xl px-3.5 py-2 text-xs font-bold border transition bg-white/[0.04] text-gray-300 border-white/10">Books &amp; Archive</button>
+      <button data-view="money" class="view-tab shrink-0 rounded-xl px-3.5 py-2 text-xs font-bold border transition bg-white/[0.04] text-gray-300 border-white/10">Paycheck &amp; Banks</button>
+      <button data-view="assistant" class="view-tab shrink-0 rounded-xl px-3.5 py-2 text-xs font-bold border transition bg-white/[0.04] text-gray-300 border-white/10">AI Assistant</button>
+    </nav>
+
+    <div id="view-planner" class="view-panel space-y-6">
+      <div class="rounded-xl border border-emerald-500/30 bg-emerald-950/25 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div id="termMilestoneText" class="text-emerald-200"></div>
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <button id="jumpJan4Btn" type="button" class="rounded-md bg-teal-500/20 border border-teal-400/30 px-2 py-0.5 text-[10px] font-bold text-teal-200">WVC Start (Jan 4)</button>
+          <button id="jumpJan25Btn" type="button" class="rounded-md bg-sky-500/20 border border-sky-400/30 px-2 py-0.5 text-[10px] font-bold text-sky-200">SJSU Start (Jan 25)</button>
+          <button id="jumpJan28Btn" type="button" class="rounded-md bg-amber-500/20 border border-amber-400/30 px-2 py-0.5 text-[10px] font-bold text-amber-200">WVC End (Jan 28)</button>
+          <button id="jumpMay17Btn" type="button" class="rounded-md bg-emerald-500/20 border border-emerald-400/30 px-2 py-0.5 text-[10px] font-bold text-emerald-200">SJSU End (May 17)</button>
+        </div>
+      </div>
+
+      <section class="space-y-3">
+        <div id="overrideBanner" class="hidden rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 flex items-center justify-between gap-2">
+          <div class="text-xs text-amber-200"><strong>Manual Term Lock:</strong> <span id="overrideWeekLabel"></span></div>
+          <button id="resetScheduleBtn" type="button" class="rounded-lg bg-amber-500/20 border border-amber-400/40 px-2.5 py-1 text-[11px] font-bold text-amber-200">Auto Date</button>
+        </div>
+
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 id="scheduleTitle" class="text-sm font-bold text-white">Schedule</h2>
+            <p id="selectedDateSubtitle" class="text-[11px] text-emerald-400 font-medium mt-0.5"></p>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span id="termBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/40"></span>
+            <span id="daySummaryTag" class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-teal-500/15 text-teal-300 border border-teal-500/25"></span>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between rounded-xl border border-white/10 bg-white/[0.03] px-2 py-1.5">
+          <button id="prevWeekBtn" type="button" class="rounded-lg border border-white/10 bg-white/[0.05] px-2.5 py-1 text-[11px] font-semibold text-gray-200">&lsaquo; Prev Sat</button>
+          <div class="flex items-center gap-2">
+            <span id="weekRangeLabel" class="text-[11px] font-semibold text-gray-300 tabular-nums"></span>
+            <button id="jumpTodayBtn" type="button" class="rounded-md bg-emerald-500/20 border border-emerald-500/35 px-2 py-0.5 text-[10px] font-bold text-emerald-300">Today</button>
+          </div>
+          <button id="nextWeekBtn" type="button" class="rounded-lg border border-white/10 bg-white/[0.05] px-2.5 py-1 text-[11px] font-semibold text-gray-200">Next Sat &rsaquo;</button>
+        </div>
+
+        <div id="dayTabs" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1" role="tablist"></div>
+        <div id="scheduleCard" class="rounded-2xl border border-white/10 bg-white/[0.03] p-4 space-y-2.5"></div>
+      </section>
+
+      <section class="space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-sm font-bold text-white">3-Day Muscle &amp; Abs Plan</h2>
+            <p class="text-[11px] text-gray-400">Tap +Set per exercise &bull; Edit target reps anytime</p>
+          </div>
+          <button id="resetWorkoutBtn" type="button" class="text-[11px] font-medium text-gray-400 border border-white/10 rounded-lg px-2.5 py-1.5">Reset Day</button>
+        </div>
+        <div id="workoutTabs" class="grid grid-cols-3 gap-2"></div>
+        <div class="rounded-xl border border-white/10 bg-white/[0.02] p-3">
+          <div class="flex items-center justify-between text-xs mb-1.5">
+            <span id="workoutProgressLabel" class="font-medium text-gray-300">0 / 15 sets &bull; 0 of 5 done</span>
+            <span id="workoutProgressPct" class="font-bold text-emerald-400 tabular-nums">0%</span>
+          </div>
+          <div class="h-2 w-full rounded-full bg-white/10 overflow-hidden">
+            <div id="workoutProgressBar" class="h-full w-0 bg-gradient-to-r from-emerald-500 to-teal-400 rounded-full transition-all duration-300"></div>
+          </div>
+        </div>
+        <div id="exerciseList" class="space-y-2"></div>
+      </section>
+
+      <section class="rounded-2xl border border-teal-500/25 bg-gradient-to-br from-teal-950/40 via-[#0d1413] to-[#0b1110] p-4">
+        <div class="flex items-start justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-sm font-bold text-white">Sauna Timer</h2>
+            <p class="text-[11px] text-teal-200/70">16–20 oz water after</p>
+          </div>
+          <div class="flex gap-1.5">
+            <button data-sauna-mins="10" class="sauna-preset rounded-lg border border-white/10 bg-white/5 px-2.5 py-1 text-xs font-semibold text-gray-200">10m</button>
+            <button data-sauna-mins="12" class="sauna-preset rounded-lg border border-teal-400/50 bg-teal-500/20 px-2.5 py-1 text-xs font-semibold text-teal-200">12m</button>
+            <button data-sauna-mins="15" class="sauna-preset rounded-lg border border-white/10 bg-white/5 px-2.5 py-1 text-xs font-semibold text-gray-200">15m</button>
+          </div>
+        </div>
+        <div class="flex items-center justify-between gap-4 py-2">
+          <div id="saunaDisplay" class="text-5xl font-extrabold tabular-nums text-white">12:00</div>
+          <div class="flex items-center gap-2">
+            <button id="saunaStartBtn" type="button" class="rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-gray-950 font-bold text-sm px-6 py-2.5">Start</button>
+            <button id="saunaResetBtn" type="button" class="rounded-xl border border-white/15 bg-white/5 text-gray-200 font-semibold text-sm px-4 py-2.5">Reset</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <section id="view-money" class="view-panel hidden space-y-4">
+      <div class="rounded-2xl border border-emerald-500/25 bg-white/[0.03] p-4 space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-bold text-white">Paycheck Split Calculator</h2>
+          <span class="text-[11px] text-emerald-300 font-medium">Post-Payday Routine</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="paycheckInput" class="block text-[11px] font-semibold text-gray-300 mb-1">Paycheck Amount ($)</label>
+            <input id="paycheckInput" type="number" min="0" step="10" value="1100" class="w-full rounded-xl bg-white/[0.07] border border-white/15 px-3.5 py-2.5 text-base font-bold text-white tabular-nums" />
+          </div>
+          <div>
+            <label for="gasTanksInput" class="block text-[11px] font-semibold text-gray-300 mb-1">Gas Tanks (~$45/tank)</label>
+            <input id="gasTanksInput" type="number" min="0" max="6" step="1" value="1" class="w-full rounded-xl bg-white/[0.07] border border-white/15 px-3.5 py-2.5 text-base font-bold text-amber-300 tabular-nums" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="rounded-xl border border-sky-500/25 bg-sky-500/10 p-3"><div class="text-[10px] font-bold uppercase text-sky-300">Stocks (Robinhood)</div><div id="outStocks" class="text-xl font-extrabold text-white tabular-nums">$50.00</div></div>
+          <div class="rounded-xl border border-indigo-500/25 bg-indigo-500/10 p-3"><div class="text-[10px] font-bold uppercase text-indigo-300">Roth IRA (Robinhood)</div><div id="outRoth" class="text-xl font-extrabold text-white tabular-nums">$50.00</div></div>
+          <div class="rounded-xl border border-emerald-500/25 bg-emerald-500/10 p-3"><div class="text-[10px] font-bold uppercase text-emerald-300">EverBank HYSA</div><div id="outEverbank" class="text-xl font-extrabold text-white tabular-nums">$450.00</div></div>
+          <div class="rounded-xl border border-amber-500/25 bg-amber-500/10 p-3"><div class="text-[10px] font-bold uppercase text-amber-300">Spend / BofA</div><div id="outSpend" class="text-xl font-extrabold text-white tabular-nums">$550.00</div></div>
+        </div>
+      </div>
+
+      <div class="rounded-2xl border border-white/10 bg-white/[0.03] p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-bold text-white">Accounts &amp; Quick Launch</h3>
+          <span class="text-[10px] text-gray-400">BofA &bull; EverBank &bull; Robinhood</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <a href="https://www.bankofamerica.com/" target="_blank" rel="noopener noreferrer" class="rounded-xl border border-red-500/25 bg-red-500/10 hover:bg-red-500/15 p-3 transition space-y-1">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-white">Bank of America</span>
+              <span class="text-[10px] font-bold text-red-300">Open &nearr;</span>
+            </div>
+            <div class="text-[11px] text-gray-300">Checking &amp; Customized Cash card</div>
+            <div class="text-[10px] text-amber-300 font-semibold tabular-nums">Target: <span id="cardBofaAmt">$550.00</span></div>
+          </a>
+          <a href="https://www.everbank.com/" target="_blank" rel="noopener noreferrer" class="rounded-xl border border-emerald-500/25 bg-emerald-500/10 hover:bg-emerald-500/15 p-3 transition space-y-1">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-white">EverBank</span>
+              <span class="text-[10px] font-bold text-emerald-300">Open &nearr;</span>
+            </div>
+            <div class="text-[11px] text-gray-300">High-yield savings reserve</div>
+            <div class="text-[10px] text-emerald-300 font-semibold tabular-nums">Target: <span id="cardEverbankAmt">$450.00</span></div>
+          </a>
+          <a href="https://robinhood.com/" target="_blank" rel="noopener noreferrer" class="rounded-xl border border-sky-500/25 bg-sky-500/10 hover:bg-sky-500/15 p-3 transition space-y-1">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-white">Robinhood</span>
+              <span class="text-[10px] font-bold text-sky-300">Open &nearr;</span>
+            </div>
+            <div class="text-[11px] text-gray-300">Brokerage ETFs &amp; Roth IRA</div>
+            <div class="text-[10px] text-sky-300 font-semibold tabular-nums">Target: <span id="cardRobinhoodAmt">$100.00</span></div>
+          </a>
+        </div>
+      </div>
+
+      <div class="rounded-2xl border border-white/10 bg-white/[0.03] p-4 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-bold text-white">Post-Payday Transfer Checklist</h3>
+          <button id="copySplitBtn" type="button" class="rounded-lg border border-emerald-400/40 bg-emerald-500/15 px-2.5 py-1 text-[11px] font-bold text-emerald-200 hover:bg-emerald-500/25 transition">Copy Split</button>
+        </div>
+        <ul class="space-y-1.5 text-xs text-gray-300">
+          <li class="flex items-center justify-between rounded-lg bg-white/[0.03] px-3 py-2 border border-white/5">
+            <span>1. Transfer to EverBank HYSA</span>
+            <span id="chkEverbank" class="font-bold text-emerald-300 tabular-nums">$450.00</span>
+          </li>
+          <li class="flex items-center justify-between rounded-lg bg-white/[0.03] px-3 py-2 border border-white/5">
+            <span>2. Fund Robinhood (Stocks + Roth IRA)</span>
+            <span id="chkRobinhood" class="font-bold text-sky-300 tabular-nums">$100.00</span>
+          </li>
+          <li class="flex items-center justify-between rounded-lg bg-white/[0.03] px-3 py-2 border border-white/5">
+            <span>3. Keep in BofA for gas &amp; card payoff</span>
+            <span id="chkBofa" class="font-bold text-amber-300 tabular-nums">$550.00</span>
+          </li>
+        </ul>
+        <p id="copySplitStatus" class="text-[11px] text-emerald-400 h-4"></p>
+      </div>
+    </section>
+
+        <section id="view-notes" class="view-panel hidden space-y-4">
+      <div class="rounded-2xl border border-emerald-500/25 bg-white/[0.03] p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-sm font-bold text-white">Notes</h2>
+            <p class="text-[11px] text-gray-400">Quick thoughts, lift cues, or class reminders</p>
+          </div>
+          <span id="notesCountBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">0 notes</span>
+        </div>
+        <div class="space-y-2">
+          <input id="noteTitleInput" type="text" placeholder="Note title (optional)" class="w-full rounded-xl bg-white/[0.06] border border-white/10 px-3 py-2 text-xs text-white" />
+          <textarea id="noteBodyInput" rows="3" placeholder="Write your note..." class="w-full rounded-xl bg-white/[0.06] border border-white/10 px-3 py-2 text-xs text-white resize-y"></textarea>
+          <div class="flex items-center justify-between gap-2">
+            <span id="noteStatus" class="text-[11px] text-emerald-400"></span>
+            <button id="addNoteBtn" type="button" class="rounded-xl bg-emerald-500 text-gray-950 font-bold text-xs px-4 py-2 hover:bg-emerald-400 transition">Save Note</button>
+          </div>
+        </div>
+      </div>
+      <div id="notesList" class="space-y-2.5"></div>
+    </section>
+
+    <section id="view-books" class="view-panel hidden space-y-4">
+      <div class="rounded-2xl border border-emerald-500/25 bg-white/[0.03] p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-sm font-bold text-white">Currently Reading</h2>
+            <p class="text-[11px] text-gray-400">Save where you left off or mark finished</p>
+          </div>
+          <span id="readingCountBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">0 active</span>
+        </div>
+        <div id="activeBooksList" class="space-y-2.5"></div>
+      </div>
+
+      <div class="rounded-2xl border border-white/10 bg-white/[0.03] p-4 space-y-3">
+        <h3 class="text-sm font-bold text-white">Add a New Book</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <input id="bookTitleInput" type="text" placeholder="Book title (e.g. Notes of a Native Son)" class="rounded-xl bg-white/[0.06] border border-white/10 px-3 py-2 text-xs text-white" />
+          <input id="bookAuthorInput" type="text" placeholder="Author (optional)" class="rounded-xl bg-white/[0.06] border border-white/10 px-3 py-2 text-xs text-white" />
+          <input id="bookPageInput" type="number" min="0" placeholder="Current page (e.g. 42)" class="rounded-xl bg-white/[0.06] border border-white/10 px-3 py-2 text-xs text-white tabular-nums" />
+          <input id="bookTotalInput" type="number" min="1" placeholder="Total pages (e.g. 210)" class="rounded-xl bg-white/[0.06] border border-white/10 px-3 py-2 text-xs text-white tabular-nums" />
+        </div>
+        <div class="flex items-center gap-2">
+          <input id="bookSpotInput" type="text" placeholder="Where you left off (e.g. Ch. 3, p. 42)" class="flex-1 rounded-xl bg-white/[0.06] border border-white/10 px-3 py-2 text-xs text-white" />
+          <button id="addBookBtn" type="button" class="rounded-xl bg-emerald-500 text-gray-950 font-bold text-xs px-4 py-2 hover:bg-emerald-400 transition">Add Book</button>
+        </div>
+      </div>
+
+      <div class="rounded-2xl border border-white/10 bg-white/[0.03] p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="text-sm font-bold text-white">Completed Books Archive</h3>
+            <p class="text-[11px] text-gray-400">Books you have finished</p>
+          </div>
+          <span id="archiveCountBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white/[0.06] text-gray-300 border border-white/10">0 read</span>
+        </div>
+        <div id="archivedBooksList" class="space-y-2"></div>
+      </div>
+    </section>
+
+    <section id="view-assistant" class="view-panel hidden space-y-4">
+      <div class="rounded-2xl border border-white/10 bg-white/[0.03] p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-sm font-bold text-white">AI Schedule Assistant</h2>
+            <p class="text-[11px] text-gray-400">Type an event with date, time &amp; location to add to Calendar</p>
+          </div>
+          <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">.ics + Schedule</span>
+        </div>
+        <div id="chatLog" class="space-y-2 max-h-72 overflow-y-auto"></div>
+        <div class="flex gap-2">
+          <input id="chatInput" type="text" placeholder="e.g. Run at https://maps.apple/p/QaHqvoTaN6Th0M on Jan 2 8am-11am" class="flex-1 rounded-xl bg-white/[0.06] border border-white/10 px-3 py-2 text-xs text-white" />
+          <button id="chatSendBtn" type="button" class="rounded-xl bg-emerald-500 text-gray-950 font-bold text-xs px-4 py-2 hover:bg-emerald-400 transition">Send</button>
+        </div>
+      </div>
+
+      <div class="rounded-2xl border border-emerald-500/25 bg-white/[0.03] p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-bold text-white">Saved Calendar Events</h3>
+          <span id="customEventsCount" class="text-[11px] font-bold text-emerald-300">0 events</span>
+        </div>
+        <div id="customEventsList" class="space-y-2"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+  (() => {
+    const headerImg = document.getElementById('headerIconImg');
+    if (headerImg && headerImg.dataset.fallback) {
+      headerImg.addEventListener('error', () => {
+        headerImg.src = headerImg.dataset.fallback;
+      }, { once: true });
+    }
+
+    const TERMS = {
+      wvc: { id: 'wvc', label: 'Winter 2027 (WVC)', start: '2027-01-04', end: '2027-01-28', priority: 1 },
+      sjsu: { id: 'sjsu', label: 'Spring 2027 (SJSU)', start: '2027-01-25', end: '2027-05-17', priority: 2 },
+    };
+    const OVERRIDE_KEY = 'godoy_term_mode_v1';
+
+    function parseISO(iso) { const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d); }
+    function toISO(date) { return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`; }
+    function addDays(date, n) { const c = new Date(date.getFullYear(), date.getMonth(), date.getDate()); c.setDate(c.getDate() + n); return c; }
+    function getSaturdayOfWeek(date) { const d = new Date(date.getFullYear(), date.getMonth(), date.getDate()); const day = d.getDay(); d.setDate(d.getDate() + (day === 6 ? 0 : -(day + 1))); return d; }
+
+    function getTermMode() { try { return localStorage.getItem(OVERRIDE_KEY) || 'auto'; } catch { return 'auto'; } }
+    function setTermMode(m) { try { localStorage.setItem(OVERRIDE_KEY, m); } catch {} }
+
+    function resolveTermForDate(date, mode = getTermMode()) {
+      if (mode === 'wvc') return TERMS.wvc;
+      if (mode === 'sjsu') return TERMS.sjsu;
+      const iso = toISO(date);
+      if (iso >= TERMS.sjsu.start && iso <= TERMS.sjsu.end) return TERMS.sjsu;
+      if (iso >= TERMS.wvc.start && iso <= TERMS.wvc.end) return TERMS.wvc;
+      return iso >= TERMS.sjsu.start ? TERMS.sjsu : TERMS.wvc;
+    }
+
+    const CUSTOM_EVENTS_KEY = 'godoy_custom_events_v1';
+    function loadCustomEvents() {
+      try {
+        const raw = localStorage.getItem(CUSTOM_EVENTS_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch { return []; }
+    }
+    function saveCustomEvents(evts) {
+      try { localStorage.setItem(CUSTOM_EVENTS_KEY, JSON.stringify(evts)); } catch {}
+    }
+    let customEvents = loadCustomEvents();
+
+    function getBlocksForDate(date, mode = getTermMode()) {
+      const iso = toISO(date);
+      const dow = date.getDay();
+      const activeTerm = resolveTermForDate(date, mode);
+      const wvcActive = mode === 'wvc' || (mode === 'auto' && iso >= TERMS.wvc.start && iso <= TERMS.wvc.end && activeTerm.id === 'wvc');
+      const sjsuActive = mode === 'sjsu' || (mode === 'auto' && iso >= TERMS.sjsu.start && iso <= TERMS.sjsu.end);
+      const items = [];
+      customEvents.filter((e) => e.dateISO === iso).forEach((e) => {
+        items.push({ time: e.timeLabel, title: e.title, meta: e.location || 'Custom Calendar Event', tag: 'CAL', tone: 'emerald' });
+      });
+      if (wvcActive) items.push({ time: '9:00 AM – 11:30 AM', title: 'West Valley (WVC) Winter Block', meta: 'Jan 4–28, 2027', tag: 'WVC', tone: 'teal' });
+      if (sjsuActive) items.push({ time: '12:30 PM – 3:15 PM', title: 'SJSU Spring 2027 Classes', meta: 'Jan 25–May 17, 2027 • Priority Handoff', tag: 'SJSU', tone: 'sky' });
+      if (!wvcActive && !sjsuActive) items.push({ time: 'Flexible', title: iso < TERMS.wvc.start ? 'Pre-Term Prep' : 'Post-Spring Transition', meta: 'WVC Jan 4–28 • SJSU Jan 25–May 17', tag: 'BREAK', tone: 'emerald' });
+      if (dow >= 1 && dow <= 5) items.push({ time: '4:00 PM – 7:00 PM', title: 'Work / Logistics', meta: '963 Ames Dr, Milpitas', tag: 'WORK', tone: 'amber' });
+      if ([1, 3, 5].includes(dow)) items.push({ time: '7:15 PM – 8:30 PM', title: '24 Hour Fitness + Sauna', meta: 'Lift + 10–15 min sauna', tag: 'GYM', tone: 'emerald' });
+      return items;
+    }
+
+    const today = new Date();
+    let weekStart = getSaturdayOfWeek(today);
+    let selectedDate = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+
+    const toneClasses = {
+      teal: 'bg-teal-500/15 text-teal-300 border-teal-500/30',
+      sky: 'bg-sky-500/15 text-sky-300 border-sky-500/30',
+      amber: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
+      emerald: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+    };
+
+    function renderSchedule() {
+      const mode = getTermMode();
+      const active = 'bg-emerald-500 text-gray-950';
+      const idle = 'text-gray-300 hover:bg-white/[0.06]';
+      document.getElementById('termAutoBtn').className = `rounded-lg py-1.5 text-xs font-bold transition ${mode === 'auto' ? active : idle}`;
+      document.getElementById('termWinterBtn').className = `rounded-lg py-1.5 text-xs font-bold transition ${mode === 'wvc' ? active : idle}`;
+      document.getElementById('termSpringBtn').className = `rounded-lg py-1.5 text-xs font-bold transition ${mode === 'sjsu' ? active : idle}`;
+      document.getElementById('overrideBanner').classList.toggle('hidden', mode === 'auto');
+      document.getElementById('overrideWeekLabel').textContent = mode === 'wvc' ? 'Locked to WVC (Jan 4–28, 2027)' : 'Locked to SJSU (Jan 25–May 17, 2027)';
+
+      document.getElementById('currentDayLabel').textContent = today.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+      const resolved = resolveTermForDate(selectedDate, mode);
+      const iso = toISO(selectedDate);
+      document.getElementById('termBadge').textContent = resolved.label;
+      document.getElementById('scheduleTitle').textContent = `${resolved.label} Schedule`;
+      document.getElementById('selectedDateSubtitle').textContent = selectedDate.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+
+      const ms = document.getElementById('termMilestoneText');
+      if (iso >= '2027-01-25' && iso <= '2027-01-28') ms.innerHTML = '<strong>Handoff Window (Jan 25–28):</strong> SJSU Spring takes priority; WVC ends Jan 28.';
+      else if (iso > '2027-01-28' && iso <= '2027-05-17') ms.innerHTML = '<strong>SJSU Spring Active:</strong> WVC ended Jan 28; SJSU runs through May 17, 2027.';
+      else ms.innerHTML = '<strong>Term Dates:</strong> WVC Jan 4–28, 2027 &bull; SJSU Jan 25–May 17, 2027.';
+
+      const weekEnd = addDays(weekStart, 6);
+      document.getElementById('weekRangeLabel').textContent = `${weekStart.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} – ${weekEnd.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`;
+
+      const tabs = document.getElementById('dayTabs');
+      tabs.innerHTML = '';
+      for (let i = 0; i < 7; i++) {
+        const d = addDays(weekStart, i);
+        const isSel = toISO(d) === iso;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `shrink-0 rounded-xl px-3 py-2 text-xs font-bold border transition ${isSel ? 'bg-emerald-500 text-gray-950 border-emerald-400' : 'bg-white/[0.04] text-gray-300 border-white/10'}`;
+        btn.textContent = `${d.toLocaleDateString('en-US', { weekday: 'short' })} ${d.getDate()}`;
+        btn.addEventListener('click', () => { selectedDate = d; renderSchedule(); });
+        tabs.appendChild(btn);
+      }
+
+      const blocks = getBlocksForDate(selectedDate, mode);
+      document.getElementById('daySummaryTag').textContent = `${blocks.length} blocks`;
+      document.getElementById('scheduleCard').innerHTML = blocks.map((b) => `
+        <div class="rounded-xl border border-white/10 bg-white/[0.03] p-3 flex items-start justify-between gap-3">
+          <div>
+            <div class="text-[11px] font-semibold text-emerald-300">${b.time}</div>
+            <div class="text-sm font-bold text-white">${b.title}</div>
+            <div class="text-xs text-gray-400 mt-0.5">${b.meta}</div>
+          </div>
+          <span class="shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full border ${toneClasses[b.tone] || toneClasses.emerald}">${b.tag}</span>
+        </div>
+      `).join('');
+    }
+
+    function jumpToISO(iso) { selectedDate = parseISO(iso); weekStart = getSaturdayOfWeek(selectedDate); renderSchedule(); }
+
+    document.getElementById('termAutoBtn').addEventListener('click', () => { setTermMode('auto'); renderSchedule(); });
+    document.getElementById('termWinterBtn').addEventListener('click', () => { setTermMode('wvc'); renderSchedule(); });
+    document.getElementById('termSpringBtn').addEventListener('click', () => { setTermMode('sjsu'); renderSchedule(); });
+    document.getElementById('resetScheduleBtn').addEventListener('click', () => { setTermMode('auto'); renderSchedule(); });
+    document.getElementById('prevWeekBtn').addEventListener('click', () => { weekStart = addDays(weekStart, -7); selectedDate = new Date(weekStart); renderSchedule(); });
+    document.getElementById('nextWeekBtn').addEventListener('click', () => { weekStart = addDays(weekStart, 7); selectedDate = new Date(weekStart); renderSchedule(); });
+    document.getElementById('jumpTodayBtn').addEventListener('click', () => { selectedDate = new Date(today.getFullYear(), today.getMonth(), today.getDate()); weekStart = getSaturdayOfWeek(selectedDate); renderSchedule(); });
+    document.getElementById('jumpJan4Btn').addEventListener('click', () => jumpToISO('2027-01-04'));
+    document.getElementById('jumpJan25Btn').addEventListener('click', () => jumpToISO('2027-01-25'));
+    document.getElementById('jumpJan28Btn').addEventListener('click', () => jumpToISO('2027-01-28'));
+    document.getElementById('jumpMay17Btn').addEventListener('click', () => jumpToISO('2027-05-17'));
+
+    document.querySelectorAll('.view-tab').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const target = tab.dataset.view;
+        document.querySelectorAll('.view-tab').forEach((t) => {
+          const active = t.dataset.view === target;
+          t.className = `view-tab shrink-0 rounded-xl px-3.5 py-2 text-xs font-bold border transition ${active ? 'bg-emerald-500 text-gray-950 border-emerald-400' : 'bg-white/[0.04] text-gray-300 border-white/10'}`;
+        });
+        document.querySelectorAll('.view-panel').forEach((p) => p.classList.toggle('hidden', p.id !== `view-${target}`));
+      });
+    });
+
+    const WORKOUT_KEY = 'godoy_workout_log_v1';
+    const splits = [
+      {
+        name: 'Upper A',
+        items: [
+          { name: 'Incline DB Press', targetSets: 3, reps: '6–8' },
+          { name: 'Chest-Supported Row', targetSets: 3, reps: '8–10' },
+          { name: 'Lateral Raises', targetSets: 3, reps: '12–15' },
+          { name: 'Cable Tricep Pushdowns', targetSets: 3, reps: '10–12' },
+          { name: 'Hanging Leg Raises', targetSets: 3, reps: '10–15' },
+        ],
+      },
+      {
+        name: 'Lower & Core',
+        items: [
+          { name: 'Leg Press', targetSets: 3, reps: '8–12' },
+          { name: 'Romanian Deadlift', targetSets: 3, reps: '8–10' },
+          { name: 'Leg Curl', targetSets: 3, reps: '10–12' },
+          { name: 'Standing Calf Raises', targetSets: 3, reps: '12–15' },
+          { name: 'Cable Crunches', targetSets: 3, reps: '12–15' },
+        ],
+      },
+      {
+        name: 'Upper B',
+        items: [
+          { name: 'Flat DB Bench', targetSets: 3, reps: '6–8' },
+          { name: 'Lat Pulldown', targetSets: 3, reps: '8–12' },
+          { name: 'Pec Deck', targetSets: 3, reps: '10–15' },
+          { name: 'DB Curl', targetSets: 3, reps: '8–12' },
+          { name: 'Ab Wheel', targetSets: 3, reps: '8–12' },
+        ],
+      },
+    ];
+    let splitIdx = 0;
+
+    function loadWorkoutState() {
+      try {
+        const raw = localStorage.getItem(WORKOUT_KEY);
+        const parsed = raw ? JSON.parse(raw) : {};
+        return {
+          setsDone: parsed.setsDone && typeof parsed.setsDone === 'object' ? parsed.setsDone : {},
+          repsCustom: parsed.repsCustom && typeof parsed.repsCustom === 'object' ? parsed.repsCustom : {},
+        };
+      } catch {
+        return { setsDone: {}, repsCustom: {} };
+      }
+    }
+    function saveWorkoutState(st) {
+      try { localStorage.setItem(WORKOUT_KEY, JSON.stringify(st)); } catch {}
+    }
+    let workoutState = loadWorkoutState();
+
+    function renderWorkouts() {
+      const tabs = document.getElementById('workoutTabs');
+      tabs.innerHTML = splits.map((s, i) => `<button type="button" data-split="${i}" class="rounded-xl py-2 text-xs font-bold border transition ${i === splitIdx ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/50' : 'bg-white/[0.03] text-gray-400 border-white/10'}">${s.name}</button>`).join('');
+      tabs.querySelectorAll('button').forEach((btn) => btn.addEventListener('click', () => { splitIdx = Number(btn.dataset.split); renderWorkouts(); }));
+
+      const current = splits[splitIdx];
+      const list = document.getElementById('exerciseList');
+      let totalSetsDone = 0;
+      let totalTargetSets = 0;
+      let exercisesCompleted = 0;
+
+      list.innerHTML = current.items.map((ex, idx) => {
+        const key = `${splitIdx}-${idx}`;
+        const doneSets = Math.max(0, Number(workoutState.setsDone[key] || 0));
+        const repsVal = workoutState.repsCustom[key] ?? ex.reps;
+        const isDone = doneSets >= ex.targetSets;
+        totalSetsDone += doneSets;
+        totalTargetSets += ex.targetSets;
+        if (isDone) exercisesCompleted += 1;
+
+        return `
+          <div class="exercise-card ${isDone ? 'completed' : ''} rounded-xl border border-white/10 bg-white/[0.03] p-3 space-y-2 transition" data-ex-key="${key}">
+            <div class="flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="exercise-title text-xs font-bold text-white truncate">${escapeHtml(ex.name)}</div>
+                <div class="text-[11px] text-emerald-300 font-semibold tabular-nums">Sets: ${doneSets} / ${ex.targetSets} &bull; Reps: ${escapeHtml(repsVal)}</div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" data-act="minus" class="h-7 w-7 rounded-lg border border-white/15 bg-white/5 text-xs font-bold text-gray-200 hover:bg-white/10">-</button>
+                <button type="button" data-act="plus" class="h-7 px-2.5 rounded-lg bg-emerald-500 text-gray-950 text-xs font-bold hover:bg-emerald-400">+Set</button>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-[10px] text-gray-400 shrink-0">Reps / target:</span>
+              <input type="text" data-reps value="${escapeHtml(repsVal)}" placeholder="e.g. 8, 8, 7 or 8–10" class="flex-1 rounded-lg bg-white/[0.06] border border-white/10 px-2.5 py-1 text-[11px] text-white" />
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      list.querySelectorAll('[data-ex-key]').forEach((card, idx) => {
+        const key = card.dataset.exKey;
+        const targetSets = current.items[idx].targetSets;
+        card.querySelector('[data-act="plus"]').addEventListener('click', () => {
+          const cur = Number(workoutState.setsDone[key] || 0);
+          workoutState.setsDone[key] = Math.min(targetSets + 3, cur + 1);
+          saveWorkoutState(workoutState);
+          renderWorkouts();
+        });
+        card.querySelector('[data-act="minus"]').addEventListener('click', () => {
+          const cur = Number(workoutState.setsDone[key] || 0);
+          workoutState.setsDone[key] = Math.max(0, cur - 1);
+          saveWorkoutState(workoutState);
+          renderWorkouts();
+        });
+        const repsInput = card.querySelector('[data-reps]');
+        repsInput.addEventListener('change', () => {
+          workoutState.repsCustom[key] = repsInput.value.trim();
+          saveWorkoutState(workoutState);
+          renderWorkouts();
+        });
+      });
+
+      const pct = totalTargetSets > 0 ? Math.min(100, Math.round((totalSetsDone / totalTargetSets) * 100)) : 0;
+      document.getElementById('workoutProgressLabel').textContent = `${totalSetsDone} / ${totalTargetSets} sets • ${exercisesCompleted} of ${current.items.length} done`;
+      document.getElementById('workoutProgressPct').textContent = `${pct}%`;
+      document.getElementById('workoutProgressBar').style.width = `${pct}%`;
+    }
+
+    document.getElementById('resetWorkoutBtn').addEventListener('click', () => {
+      splits[splitIdx].items.forEach((_, idx) => {
+        delete workoutState.setsDone[`${splitIdx}-${idx}`];
+      });
+      saveWorkoutState(workoutState);
+      renderWorkouts();
+    });
+
+    const NOTES_KEY = 'godoy_notes_v1';
+    function loadNotes() {
+      try {
+        const raw = localStorage.getItem(NOTES_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch { return []; }
+    }
+    function saveNotes(list) {
+      try { localStorage.setItem(NOTES_KEY, JSON.stringify(list)); } catch {}
+    }
+    let notes = loadNotes();
+
+    function renderNotes() {
+      document.getElementById('notesCountBadge').textContent = `${notes.length} note${notes.length === 1 ? '' : 's'}`;
+      const el = document.getElementById('notesList');
+      if (!notes.length) {
+        el.innerHTML = '<div class="rounded-2xl border border-dashed border-white/10 p-4 text-center text-xs text-gray-500">No notes yet. Write one above to save it locally.</div>';
+        return;
+      }
+      el.innerHTML = notes.map((n) => `
+        <div class="rounded-2xl border border-white/10 bg-white/[0.03] p-3.5 space-y-1.5" data-note-id="${n.id}">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="text-xs font-bold text-white">${escapeHtml(n.title || 'Untitled Note')}</div>
+              <div class="text-[10px] text-gray-500">${escapeHtml(n.date || '')}</div>
+            </div>
+            <button type="button" data-del-note="${n.id}" class="rounded-lg border border-red-500/25 bg-red-500/10 px-2 py-1 text-[10px] font-semibold text-red-300">Delete</button>
+          </div>
+          <p class="text-xs text-gray-300 whitespace-pre-wrap">${escapeHtml(n.body)}</p>
+        </div>
+      `).join('');
+      el.querySelectorAll('[data-del-note]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          notes = notes.filter((n) => n.id !== btn.dataset.delNote);
+          saveNotes(notes);
+          renderNotes();
+        });
+      });
+    }
+
+    document.getElementById('addNoteBtn').addEventListener('click', () => {
+      const titleEl = document.getElementById('noteTitleInput');
+      const bodyEl = document.getElementById('noteBodyInput');
+      const statusEl = document.getElementById('noteStatus');
+      const body = bodyEl.value.trim();
+      const title = titleEl.value.trim();
+      if (!body && !title) return;
+      notes.unshift({
+        id: `note-${Date.now()}`,
+        title,
+        body,
+        date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+      });
+      saveNotes(notes);
+      titleEl.value = '';
+      bodyEl.value = '';
+      statusEl.textContent = 'Saved.';
+      setTimeout(() => { statusEl.textContent = ''; }, 2000);
+      renderNotes();
+    });
+
+    let saunaSec = 12 * 60, saunaPresetSec = 12 * 60, saunaInterval = null;
+    function renderSauna() { document.getElementById('saunaDisplay').textContent = `${String(Math.floor(saunaSec / 60)).padStart(2, '0')}:${String(saunaSec % 60).padStart(2, '0')}`; }
+    document.querySelectorAll('.sauna-preset').forEach((btn) => btn.addEventListener('click', () => { clearInterval(saunaInterval); saunaInterval = null; saunaPresetSec = Number(btn.dataset.saunaMins) * 60; saunaSec = saunaPresetSec; document.getElementById('saunaStartBtn').textContent = 'Start'; renderSauna(); }));
+    document.getElementById('saunaStartBtn').addEventListener('click', (e) => {
+      if (saunaInterval) { clearInterval(saunaInterval); saunaInterval = null; e.target.textContent = 'Start'; return; }
+      e.target.textContent = 'Pause';
+      saunaInterval = setInterval(() => { if (saunaSec > 0) { saunaSec -= 1; renderSauna(); } else { clearInterval(saunaInterval); saunaInterval = null; e.target.textContent = 'Start'; } }, 1000);
+    });
+    document.getElementById('saunaResetBtn').addEventListener('click', () => { clearInterval(saunaInterval); saunaInterval = null; saunaSec = saunaPresetSec; document.getElementById('saunaStartBtn').textContent = 'Start'; renderSauna(); });
+
+    function renderPaycheck() {
+      const amt = Math.max(0, Number(document.getElementById('paycheckInput').value) || 0);
+      const tanks = Math.max(0, Number(document.getElementById('gasTanksInput').value) || 0);
+      const scale = amt / 1100;
+      const stocks = 50 * scale;
+      const roth = 50 * scale;
+      const everbank = 450 * scale;
+      const spend = Math.max(0, amt - 550 * scale - tanks * 45);
+      document.getElementById('outStocks').textContent = `$${stocks.toFixed(2)}`;
+      document.getElementById('outRoth').textContent = `$${roth.toFixed(2)}`;
+      document.getElementById('outEverbank').textContent = `$${everbank.toFixed(2)}`;
+      document.getElementById('outSpend').textContent = `$${spend.toFixed(2)}`;
+      document.getElementById('cardBofaAmt').textContent = `$${spend.toFixed(2)}`;
+      document.getElementById('cardEverbankAmt').textContent = `$${everbank.toFixed(2)}`;
+      document.getElementById('cardRobinhoodAmt').textContent = `$${(stocks + roth).toFixed(2)}`;
+      document.getElementById('chkEverbank').textContent = `$${everbank.toFixed(2)}`;
+      document.getElementById('chkRobinhood').textContent = `$${(stocks + roth).toFixed(2)}`;
+      document.getElementById('chkBofa').textContent = `$${spend.toFixed(2)}`;
+    }
+    document.getElementById('copySplitBtn').addEventListener('click', async () => {
+      const text = `Paycheck Split: EverBank ${document.getElementById('outEverbank').textContent} | Robinhood ${document.getElementById('cardRobinhoodAmt').textContent} (Stocks ${document.getElementById('outStocks').textContent}, Roth ${document.getElementById('outRoth').textContent}) | BofA Spend ${document.getElementById('outSpend').textContent}`;
+      const status = document.getElementById('copySplitStatus');
+      try {
+        await navigator.clipboard.writeText(text);
+        status.textContent = 'Copied split to clipboard.';
+      } catch {
+        status.textContent = text;
+      }
+      setTimeout(() => { status.textContent = ''; }, 3000);
+    });
+    document.getElementById('paycheckInput').addEventListener('input', renderPaycheck);
+    document.getElementById('gasTanksInput').addEventListener('input', renderPaycheck);
+
+    function parseTimeTo24h(str, fallbackHour) {
+      if (!str) return [fallbackHour, 0];
+      const m = str.trim().match(/^(\d{1,2})(?::(\d{2}))?\s*(am|pm)?$/i);
+      if (!m) return [fallbackHour, 0];
+      let h = Number(m[1]);
+      const min = Number(m[2] || 0);
+      const ap = (m[3] || '').toLowerCase();
+      if (ap === 'pm' && h < 12) h += 12;
+      if (ap === 'am' && h === 12) h = 0;
+      return [Math.min(23, Math.max(0, h)), Math.min(59, Math.max(0, min))];
+    }
+
+    function fmt12h(h, m) {
+      const ap = h >= 12 ? 'PM' : 'AM';
+      const h12 = h % 12 || 12;
+      return `${h12}:${String(m).padStart(2, '0')} ${ap}`;
+    }
+
+    function parseEventFromText(text, refDate) {
+      const urlMatch = text.match(/https?:\/\/\S+/i);
+      const location = urlMatch ? urlMatch[0] : (text.match(/\b(?:at|@)\s+([^\n]+?)(?=\s+(?:on|at|from|for|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|\d{4}-\d{2}-\d{2}|\d{1,2}\/\d{1,2})|$)/i)?.[1] || '').trim();
+
+      let dateISO = null;
+      const isoMatch = text.match(/\b(20\d{2}-\d{2}-\d{2})\b/);
+      if (isoMatch) dateISO = isoMatch[1];
+
+      const months = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11 };
+      if (!dateISO) {
+        const mDate = text.match(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+(\d{1,2})(?:st|nd|rd|th)?(?:,?\s*(20\d{2}))?/i);
+        if (mDate) {
+          const mo = months[mDate[1].slice(0, 3).toLowerCase()];
+          const day = Number(mDate[2]);
+          const yr = Number(mDate[3] || (mo === 0 && refDate.getMonth() === 11 ? refDate.getFullYear() + 1 : refDate.getFullYear()));
+          dateISO = toISO(new Date(yr, mo, day));
+        }
+      }
+      if (!dateISO && /next\s+saturday/i.test(text)) {
+        const d = new Date(refDate.getFullYear(), refDate.getMonth(), refDate.getDate());
+        const diff = ((6 - d.getDay() + 7) % 7) || 7;
+        d.setDate(d.getDate() + diff);
+        dateISO = toISO(d);
+      }
+      if (!dateISO) dateISO = toISO(refDate);
+
+      const rangeMatch = text.match(/(\d{1,2}(?::\d{2})?\s*(?:am|pm)?)\s*(?:-|–|to|till|until)\s*(\d{1,2}(?::\d{2})?\s*(?:am|pm)?)/i);
+      const singleMatch = text.match(/\b(?:at|@)\s*(\d{1,2}(?::\d{2})?\s*(?:am|pm))/i);
+      let [sh, sm] = [8, 0];
+      let [eh, em] = [9, 0];
+      if (rangeMatch) {
+        [sh, sm] = parseTimeTo24h(rangeMatch[1], 8);
+        [eh, em] = parseTimeTo24h(rangeMatch[2], sh + 1);
+        if (!/am|pm/i.test(rangeMatch[1]) && /pm/i.test(rangeMatch[2]) && sh < 12) sh += 12;
+      } else if (singleMatch) {
+        [sh, sm] = parseTimeTo24h(singleMatch[1], 8);
+        [eh, em] = [Math.min(23, sh + 1), sm];
+      }
+
+      const titleMatch = text.match(/\b(run|workout|gym|lift|meeting|class|study|shift|dinner|fishing|kayak)\b/i);
+      const title = titleMatch ? titleMatch[1][0].toUpperCase() + titleMatch[1].slice(1).toLowerCase() : 'Calendar Event';
+
+      return {
+        id: `evt-${Date.now()}`,
+        title,
+        dateISO,
+        startH: sh, startM: sm,
+        endH: eh, endM: em,
+        timeLabel: `${fmt12h(sh, sm)} – ${fmt12h(eh, em)}`,
+        location,
+      };
+    }
+
+    function downloadICS(evt) {
+      const stamp = (y, m, d, h, min) => `${y}${String(m + 1).padStart(2, '0')}${String(d).padStart(2, '0')}T${String(h).padStart(2, '0')}${String(min).padStart(2, '0')}00`;
+      const [y, m, d] = evt.dateISO.split('-').map(Number);
+      const dtStart = stamp(y, m - 1, d, evt.startH, evt.startM);
+      const dtEnd = stamp(y, m - 1, d, evt.endH, evt.endM);
+      const ics = [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//GodoySchedule//EN',
+        'BEGIN:VEVENT',
+        `UID:${evt.id}@godoyschedule`,
+        `DTSTART;TZID=America/Los_Angeles:${dtStart}`,
+        `DTEND;TZID=America/Los_Angeles:${dtEnd}`,
+        `SUMMARY:${evt.title.replace(/[,;]/g, ' ')}`,
+        evt.location ? `LOCATION:${evt.location.replace(/[,;]/g, ' ')}` : '',
+        'END:VEVENT',
+        'END:VCALENDAR',
+      ].filter(Boolean).join('\r\n');
+      const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${evt.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${evt.dateISO}.ics`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function renderCustomEvents() {
+      const list = document.getElementById('customEventsList');
+      document.getElementById('customEventsCount').textContent = `${customEvents.length} event${customEvents.length === 1 ? '' : 's'}`;
+      if (!customEvents.length) {
+        list.innerHTML = '<div class="rounded-xl border border-dashed border-white/10 p-3 text-center text-xs text-gray-500">No events added yet. Send one above to save &amp; download .ics.</div>';
+        return;
+      }
+      list.innerHTML = customEvents.map((evt) => `
+        <div class="rounded-xl border border-white/10 bg-white/[0.03] p-3 flex items-center justify-between gap-2" data-evt-id="${evt.id}">
+          <div class="min-w-0">
+            <div class="text-xs font-bold text-white truncate">${escapeHtml(evt.title)} &bull; <span class="text-emerald-300">${escapeHtml(evt.dateISO)}</span></div>
+            <div class="text-[11px] text-gray-400 truncate">${escapeHtml(evt.timeLabel)}${evt.location ? ` &bull; ${escapeHtml(evt.location)}` : ''}</div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" data-ics="${evt.id}" class="rounded-lg bg-emerald-500/20 border border-emerald-400/40 px-2.5 py-1 text-[10px] font-bold text-emerald-200">.ics</button>
+            <button type="button" data-del="${evt.id}" class="rounded-lg border border-red-500/25 bg-red-500/10 px-2 py-1 text-[10px] font-semibold text-red-300">Del</button>
+          </div>
+        </div>
+      `).join('');
+      list.querySelectorAll('[data-ics]').forEach((b) => b.addEventListener('click', () => {
+        const evt = customEvents.find((e) => e.id === b.dataset.ics);
+        if (evt) downloadICS(evt);
+      }));
+      list.querySelectorAll('[data-del]').forEach((b) => b.addEventListener('click', () => {
+        customEvents = customEvents.filter((e) => e.id !== b.dataset.del);
+        saveCustomEvents(customEvents);
+        renderCustomEvents();
+        renderSchedule();
+      }));
+    }
+
+    document.getElementById('chatSendBtn').addEventListener('click', () => {
+      const input = document.getElementById('chatInput');
+      const q = input.value.trim();
+      if (!q) return;
+      const log = document.getElementById('chatLog');
+      log.innerHTML += `<div class="rounded-xl px-3 py-2 text-xs chat-bubble-user ml-8 font-semibold">${escapeHtml(q)}</div>`;
+      input.value = '';
+
+      const hasEventCue = /\b(run|workout|gym|lift|meeting|class|study|shift|dinner|calendar|event|at|@|am|pm|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|20\d{2}-\d{2}-\d{2}|next\s+saturday)\b/i.test(q);
+      if (hasEventCue) {
+        const evt = parseEventFromText(q, today);
+        customEvents.unshift(evt);
+        saveCustomEvents(customEvents);
+        renderCustomEvents();
+        renderSchedule();
+        downloadICS(evt);
+        const locHtml = evt.location ? ` at <a href="${escapeHtml(evt.location)}" target="_blank" rel="noopener noreferrer" class="underline text-emerald-300">${escapeHtml(evt.location)}</a>` : '';
+        log.innerHTML += `<div class="rounded-xl px-3 py-2 text-xs chat-bubble-ai mr-8">Added <strong>${escapeHtml(evt.title)}</strong> on <strong>${escapeHtml(evt.dateISO)}</strong> (${escapeHtml(evt.timeLabel)})${locHtml} to your Planner &amp; triggered an <strong>.ics</strong> download for Apple/Google Calendar.</div>`;
+      } else {
+        const active = resolveTermForDate(selectedDate, getTermMode());
+        log.innerHTML += `<div class="rounded-xl px-3 py-2 text-xs chat-bubble-ai mr-8">${toISO(selectedDate)} resolves to ${active.label}. WVC: Jan 4–28, 2027; SJSU: Jan 25–May 17, 2027.</div>`;
+      }
+      log.scrollTop = log.scrollHeight;
+    });
+
+    const BOOKS_KEY = 'godoy_books_v1';
+    const DEFAULT_BOOKS = [
+      {
+        id: 'seed-1',
+        title: 'Notes of a Native Son',
+        author: 'James Baldwin',
+        currentPage: 48,
+        totalPages: 175,
+        spot: 'Journey to Atlanta, p. 48',
+        status: 'reading',
+        finishedDate: null,
+      },
+    ];
+
+    function loadBooks() {
+      try {
+        const raw = localStorage.getItem(BOOKS_KEY);
+        if (!raw) return DEFAULT_BOOKS.slice();
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : DEFAULT_BOOKS.slice();
+      } catch {
+        return DEFAULT_BOOKS.slice();
+      }
+    }
+
+    function saveBooks(books) {
+      try { localStorage.setItem(BOOKS_KEY, JSON.stringify(books)); } catch {}
+    }
+
+    let books = loadBooks();
+
+    function escapeHtml(s) {
+      return String(s || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    function renderBooks() {
+      const active = books.filter((b) => b.status !== 'archived');
+      const archived = books.filter((b) => b.status === 'archived');
+      document.getElementById('readingCountBadge').textContent = `${active.length} active`;
+      document.getElementById('archiveCountBadge').textContent = `${archived.length} read`;
+
+      const activeEl = document.getElementById('activeBooksList');
+      if (!active.length) {
+        activeEl.innerHTML = '<div class="rounded-xl border border-dashed border-white/15 p-4 text-center text-xs text-gray-400">No active book. Add a new book below to start tracking.</div>';
+      } else {
+        activeEl.innerHTML = active.map((b) => {
+          const pct = b.totalPages > 0 ? Math.min(100, Math.round((Number(b.currentPage || 0) / Number(b.totalPages)) * 100)) : 0;
+          return `
+            <div class="rounded-xl border border-white/10 bg-white/[0.03] p-3.5 space-y-2.5" data-book-id="${b.id}">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="text-sm font-bold text-white">${escapeHtml(b.title)}</div>
+                  <div class="text-[11px] text-gray-400">${escapeHtml(b.author || 'Author not set')} &bull; Left off: <span class="text-emerald-300 font-medium">${escapeHtml(b.spot || 'Not set')}</span></div>
+                </div>
+                <span class="shrink-0 text-[11px] font-bold text-emerald-300 tabular-nums">${pct}%</span>
+              </div>
+              <div class="h-1.5 w-full rounded-full bg-white/10 overflow-hidden">
+                <div class="h-full bg-gradient-to-r from-emerald-500 to-teal-400" style="width:${pct}%"></div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <input type="text" data-field="spot" value="${escapeHtml(b.spot || '')}" placeholder="Where you left off" class="rounded-lg bg-white/[0.06] border border-white/10 px-2.5 py-1.5 text-xs text-white" />
+                <div class="flex items-center gap-1.5">
+                  <input type="number" min="0" data-field="currentPage" value="${Number(b.currentPage || 0)}" placeholder="Page" class="w-full rounded-lg bg-white/[0.06] border border-white/10 px-2 py-1.5 text-xs text-white tabular-nums" />
+                  <span class="text-[10px] text-gray-500">/</span>
+                  <input type="number" min="1" data-field="totalPages" value="${Number(b.totalPages || 100)}" placeholder="Total" class="w-full rounded-lg bg-white/[0.06] border border-white/10 px-2 py-1.5 text-xs text-white tabular-nums" />
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" data-action="save" class="flex-1 rounded-lg bg-white/10 hover:bg-white/15 border border-white/15 px-2.5 py-1.5 text-xs font-bold text-white transition">Save Spot</button>
+                  <button type="button" data-action="finish" class="flex-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 px-2.5 py-1.5 text-xs font-bold text-gray-950 transition">Finish</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      activeEl.querySelectorAll('[data-book-id]').forEach((card) => {
+        const id = card.dataset.bookId;
+        const spotInput = card.querySelector('[data-field="spot"]');
+        const pageInput = card.querySelector('[data-field="currentPage"]');
+        const totalInput = card.querySelector('[data-field="totalPages"]');
+        card.querySelector('[data-action="save"]').addEventListener('click', () => {
+          books = books.map((b) => b.id === id ? {
+            ...b,
+            spot: spotInput.value.trim(),
+            currentPage: Math.max(0, Number(pageInput.value) || 0),
+            totalPages: Math.max(1, Number(totalInput.value) || 1),
+          } : b);
+          saveBooks(books);
+          renderBooks();
+        });
+        card.querySelector('[data-action="finish"]').addEventListener('click', () => {
+          const todayStr = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+          books = books.map((b) => b.id === id ? {
+            ...b,
+            spot: spotInput.value.trim() || b.spot,
+            currentPage: Math.max(1, Number(totalInput.value) || b.totalPages || 1),
+            status: 'archived',
+            finishedDate: todayStr,
+          } : b);
+          saveBooks(books);
+          renderBooks();
+        });
+      });
+
+      const archEl = document.getElementById('archivedBooksList');
+      if (!archived.length) {
+        archEl.innerHTML = '<div class="rounded-xl border border-dashed border-white/10 p-3 text-center text-xs text-gray-500">Finished books will appear here.</div>';
+      } else {
+        archEl.innerHTML = archived.map((b) => `
+          <div class="rounded-xl border border-emerald-500/20 bg-emerald-500/[0.06] px-3.5 py-2.5 flex items-center justify-between gap-2" data-arch-id="${b.id}">
+            <div>
+              <div class="text-xs font-bold text-white">${escapeHtml(b.title)}</div>
+              <div class="text-[10px] text-emerald-300/80">${escapeHtml(b.author || 'Author not set')} &bull; Finished ${escapeHtml(b.finishedDate || 'earlier')}</div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" data-action="reopen" class="rounded-lg border border-white/15 bg-white/5 px-2 py-1 text-[10px] font-semibold text-gray-200">Re-read</button>
+              <button type="button" data-action="delete" class="rounded-lg border border-red-500/25 bg-red-500/10 px-2 py-1 text-[10px] font-semibold text-red-300">Remove</button>
+            </div>
+          </div>
+        `).join('');
+        archEl.querySelectorAll('[data-arch-id]').forEach((row) => {
+          const id = row.dataset.archId;
+          row.querySelector('[data-action="reopen"]').addEventListener('click', () => {
+            books = books.map((b) => b.id === id ? { ...b, status: 'reading', currentPage: 0, spot: 'Ch. 1, p. 1' } : b);
+            saveBooks(books);
+            renderBooks();
+          });
+          row.querySelector('[data-action="delete"]').addEventListener('click', () => {
+            books = books.filter((b) => b.id !== id);
+            saveBooks(books);
+            renderBooks();
+          });
+        });
+      }
+    }
+
+    document.getElementById('addBookBtn').addEventListener('click', () => {
+      const titleEl = document.getElementById('bookTitleInput');
+      const authorEl = document.getElementById('bookAuthorInput');
+      const pageEl = document.getElementById('bookPageInput');
+      const totalEl = document.getElementById('bookTotalInput');
+      const spotEl = document.getElementById('bookSpotInput');
+      const title = titleEl.value.trim();
+      if (!title) return;
+      const currentPage = Math.max(0, Number(pageEl.value) || 0);
+      const totalPages = Math.max(1, Number(totalEl.value) || 200);
+      const spot = spotEl.value.trim() || (currentPage > 0 ? `Page ${currentPage}` : 'Not started');
+      books.unshift({
+        id: `book-${Date.now()}`,
+        title,
+        author: authorEl.value.trim(),
+        currentPage,
+        totalPages,
+        spot,
+        status: 'reading',
+        finishedDate: null,
+      });
+      saveBooks(books);
+      titleEl.value = ''; authorEl.value = ''; pageEl.value = ''; totalEl.value = ''; spotEl.value = '';
+      renderBooks();
+    });
+
+    renderSchedule(); renderWorkouts(); renderSauna(); renderPaycheck(); renderBooks(); renderCustomEvents(); renderNotes();
+  })();
+  </script>
+</body>
+</html>
