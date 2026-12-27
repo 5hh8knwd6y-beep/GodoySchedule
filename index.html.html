@@ -1,0 +1,1778 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SJSU &amp; West Valley Planner</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: #090d0c;
+      color: #e5e7eb;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .exercise-card.completed {
+      border-color: rgba(16, 185, 129, 0.45);
+      background-color: rgba(16, 185, 129, 0.08);
+    }
+    .exercise-card.completed .exercise-title {
+      text-decoration: line-through;
+      color: #9ca3af;
+    }
+    .chat-bubble-user {
+      background: linear-gradient(135deg, #10b981, #0d9488);
+      color: #052e16;
+    }
+    .chat-bubble-ai {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #e5e7eb;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-[#090d0c] text-gray-100 antialiased pb-20">
+
+  <!-- Sticky Top Header + Term Switcher -->
+  <header class="sticky top-0 z-30 border-b border-white/10 bg-[#090d0c]/90 backdrop-blur-md">
+    <div class="mx-auto max-w-2xl px-4 py-3 flex flex-col gap-2.5">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="h-9 w-9 shrink-0 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-900/40">
+            <svg class="w-5 h-5 text-gray-950" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <h1 class="text-sm sm:text-base font-bold tracking-tight text-white leading-tight truncate">SJSU &amp; West Valley Planner</h1>
+            <p id="headerSubtitle" class="text-[11px] text-emerald-400 font-medium truncate">WVC / Mission C2001 (Jan 4–28) &bull; SJSU Spring '27 (HIST 15, CCS 30, KIN 8)</p>
+          </div>
+        </div>
+        <span class="shrink-0 inline-flex items-center gap-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-1 text-[11px] font-semibold text-emerald-300">
+          <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
+          <span id="currentDayLabel">Sat, Dec 26, 2026</span>
+        </span>
+      </div>
+
+      <!-- Term Switcher -->
+      <div class="grid grid-cols-2 gap-1.5 rounded-xl bg-white/[0.04] p-1 border border-white/10" role="tablist" aria-label="Academic Term Switcher">
+        <button id="termWinterBtn" type="button" class="rounded-lg py-1.5 text-xs font-bold transition active:scale-[0.98]">
+          Winter 2027 (WVC / MC)
+        </button>
+        <button id="termSpringBtn" type="button" class="rounded-lg py-1.5 text-xs font-bold transition active:scale-[0.98]">
+          Spring 2027 (SJSU)
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-2xl px-4 pt-4 space-y-6">
+
+    <!-- 1. Fixed 4-Button Apple Maps Bar -->
+    <section aria-label="Quick Apple Maps Directions" class="rounded-2xl border border-white/10 bg-white/[0.03] p-3.5 shadow-xl shadow-black/30">
+      <div class="flex items-center justify-between mb-2.5">
+        <h2 class="text-xs font-semibold uppercase tracking-wider text-gray-400 flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5 text-teal-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />
+          </svg>
+          Quick Apple Maps Directions
+        </h2>
+        <span class="text-[10px] text-gray-500">4 Fixed Spots</span>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+        <a href="https://maps.apple.com/?daddr=532%20Lochridge%20Dr,%20San%20Jose,%20CA" target="_blank" rel="noopener noreferrer"
+          class="group flex items-center gap-2.5 rounded-xl border border-white/10 bg-white/[0.04] hover:bg-teal-500/15 hover:border-teal-500/40 active:scale-[0.98] p-2.5 transition">
+          <div class="h-8 w-8 shrink-0 rounded-lg bg-teal-500/15 text-teal-300 flex items-center justify-center">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25" />
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <div class="text-xs font-semibold text-white truncate">Home</div>
+            <div class="text-[10px] text-gray-400 truncate">532 Lochridge Dr</div>
+          </div>
+        </a>
+
+        <a href="https://maps.apple.com/?daddr=South%20Parking%20Lot%20SJSU,%20San%20Jose,%20CA" target="_blank" rel="noopener noreferrer"
+          class="group flex items-center gap-2.5 rounded-xl border border-white/10 bg-white/[0.04] hover:bg-pink-500/15 hover:border-pink-500/40 active:scale-[0.98] p-2.5 transition">
+          <div class="h-8 w-8 shrink-0 rounded-lg bg-pink-500/15 text-pink-300 flex items-center justify-center">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" />
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <div class="text-xs font-semibold text-white truncate">GF / South SJSU Lot</div>
+            <div class="text-[10px] text-gray-400 truncate">South Parking Lot</div>
+          </div>
+        </a>
+
+        <a href="https://maps.apple.com/?daddr=963%20Ames%20Dr,%20Milpitas,%20CA" target="_blank" rel="noopener noreferrer"
+          class="group flex items-center gap-2.5 rounded-xl border border-white/10 bg-white/[0.04] hover:bg-amber-500/15 hover:border-amber-500/40 active:scale-[0.98] p-2.5 transition">
+          <div class="h-8 w-8 shrink-0 rounded-lg bg-amber-500/15 text-amber-300 flex items-center justify-center">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M20.25 14.15v4.25c0 1.094-.787 2.036-1.872 2.18-2.087.277-4.216.42-6.378.42s-4.291-.143-6.378-.42c-1.085-.144-1.872-1.086-1.872-2.18v-4.25m16.5 0a2.18 2.18 0 00.75-1.661V8.706c0-1.081-.768-2.015-1.837-2.175a48.114 48.114 0 00-3.413-.387m4.5 8.006c-.194.165-.42.295-.673.38A23.978 23.978 0 0112 15.75c-2.648 0-5.195-.429-7.577-1.22a2.016 2.016 0 01-.673-.38m0 0A2.18 2.18 0 013 12.489V8.706c0-1.081.768-2.015 1.837-2.175a48.111 48.111 0 013.413-.387m7.5 0V5.25A2.25 2.25 0 0013.5 3h-3a2.25 2.25 0 00-2.25 2.25v.894m7.5 0a48.667 48.667 0 00-7.5 0" />
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <div class="text-xs font-semibold text-white truncate">Work</div>
+            <div class="text-[10px] text-gray-400 truncate">963 Ames Dr</div>
+          </div>
+        </a>
+
+        <a href="https://maps.apple.com/?daddr=24%20Hour%20Fitness,%20Milpitas,%20CA" target="_blank" rel="noopener noreferrer"
+          class="group flex items-center gap-2.5 rounded-xl border border-white/10 bg-white/[0.04] hover:bg-emerald-500/15 hover:border-emerald-500/40 active:scale-[0.98] p-2.5 transition">
+          <div class="h-8 w-8 shrink-0 rounded-lg bg-emerald-500/15 text-emerald-300 flex items-center justify-center">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z" />
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <div class="text-xs font-semibold text-white truncate">Gym</div>
+            <div class="text-[10px] text-gray-400 truncate">24 Hr Milpitas</div>
+          </div>
+        </a>
+      </div>
+    </section>
+
+    <!-- 2. Navigation Tabs -->
+    <nav class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5" aria-label="Planner Views">
+      <button data-view="planner" class="view-tab shrink-0 rounded-xl px-3.5 py-2 text-xs font-bold border transition bg-emerald-500 text-gray-950 border-emerald-400">
+        Planner &amp; Gym
+      </button>
+      <button data-view="money" class="view-tab shrink-0 rounded-xl px-3.5 py-2 text-xs font-bold border transition bg-white/[0.04] text-gray-300 border-white/10 hover:bg-white/[0.08]">
+        Paycheck &amp; Banks
+      </button>
+      <button data-view="canvas" class="view-tab shrink-0 rounded-xl px-3.5 py-2 text-xs font-bold border transition bg-white/[0.04] text-gray-300 border-white/10 hover:bg-white/[0.08]">
+        Canvas Deadlines
+      </button>
+      <button data-view="assistant" class="view-tab shrink-0 rounded-xl px-3.5 py-2 text-xs font-bold border transition bg-white/[0.04] text-gray-300 border-white/10 hover:bg-white/[0.08] flex items-center gap-1.5">
+        <span class="h-1.5 w-1.5 rounded-full bg-teal-400"></span>
+        AI Assistant
+      </button>
+    </nav>
+
+    <!-- MAIN VIEW: SCHEDULE + READING + THINGS TO DO + GYM & ABS + SAUNA + RUNS -->
+    <div id="view-planner" class="view-panel space-y-6">
+
+      <!-- Term Milestone Banner -->
+      <div id="termMilestoneBanner" class="rounded-xl border border-emerald-500/30 bg-emerald-950/25 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div id="termMilestoneText" class="text-emerald-200"></div>
+        <div class="flex items-center gap-1.5">
+          <button id="jumpDec28Btn" type="button" class="rounded-md bg-white/10 hover:bg-white/15 px-2 py-0.5 text-[10px] font-bold text-gray-200 transition">Dec 28</button>
+          <button id="jumpJan4Btn" type="button" class="rounded-md bg-teal-500/20 hover:bg-teal-500/30 border border-teal-400/30 px-2 py-0.5 text-[10px] font-bold text-teal-200 transition">Jan 4 Start</button>
+          <button id="jumpJan28Btn" type="button" class="rounded-md bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/30 px-2 py-0.5 text-[10px] font-bold text-amber-200 transition">Jan 28 End</button>
+        </div>
+      </div>
+
+      <!-- Weekly Schedule (Saturday-Anchored) -->
+      <section aria-label="Weekly Schedule" class="space-y-3">
+        <div id="overrideBanner" class="hidden rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 flex items-center justify-between gap-2">
+          <div class="text-xs text-amber-200">
+            <strong class="font-semibold">Custom Week Active:</strong> Modified for <span id="overrideWeekLabel">this week</span>.
+          </div>
+          <button id="resetScheduleBtn" type="button" class="shrink-0 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 px-2.5 py-1 text-[11px] font-bold text-amber-200 transition">
+            Reset Week
+          </button>
+        </div>
+
+        <div class="flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <h2 id="scheduleTitle" class="text-sm font-bold text-white tracking-tight">Winter 2027 Schedule (WVC / MC)</h2>
+            <p id="selectedDateSubtitle" class="text-[11px] text-emerald-400 font-medium mt-0.5"></p>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <span id="holidayBadge" class="hidden text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-200 border border-amber-400/40"></span>
+            <span id="paydayBadge" class="hidden text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/40">PAYDAY</span>
+            <span id="daySummaryTag" class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-teal-500/15 text-teal-300 border border-teal-500/25"></span>
+          </div>
+        </div>
+
+        <!-- Week Stepper (Starts Saturday) -->
+        <div class="flex items-center justify-between rounded-xl border border-white/10 bg-white/[0.03] px-2 py-1.5">
+          <button id="prevWeekBtn" type="button" class="rounded-lg border border-white/10 bg-white/[0.05] hover:bg-emerald-500/15 hover:border-emerald-500/30 px-2.5 py-1 text-[11px] font-semibold text-gray-200 transition active:scale-[0.97]">
+            &lsaquo; Prev Sat
+          </button>
+          <div class="flex items-center gap-2">
+            <span id="weekRangeLabel" class="text-[11px] font-semibold text-gray-300 tabular-nums"></span>
+            <button id="jumpTodayBtn" type="button" class="hidden rounded-md bg-emerald-500/20 border border-emerald-500/35 px-2 py-0.5 text-[10px] font-bold text-emerald-300 hover:bg-emerald-500/30 transition">
+              Today
+            </button>
+          </div>
+          <button id="nextWeekBtn" type="button" class="rounded-lg border border-white/10 bg-white/[0.05] hover:bg-emerald-500/15 hover:border-emerald-500/30 px-2.5 py-1 text-[11px] font-semibold text-gray-200 transition active:scale-[0.97]">
+            Next Sat &rsaquo;
+          </button>
+        </div>
+
+        <!-- Sat–Fri Day-of-the-Month Pills -->
+        <div id="dayTabs" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1" role="tablist"></div>
+
+        <!-- Daily Schedule Timeline -->
+        <div id="scheduleCard" class="rounded-2xl border border-white/10 bg-white/[0.03] p-4 shadow-xl shadow-black/30 space-y-3"></div>
+
+        <!-- Day-Aware Things to Do Card -->
+        <div id="thingsToDoCard" class="rounded-2xl border border-teal-500/25 bg-gradient-to-br from-teal-950/30 via-[#0d1413] to-[#0b1110] p-4 shadow-xl shadow-black/30 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h3 id="thingsToDoTitle" class="text-xs font-bold uppercase tracking-wider text-teal-300">Things to Do — Selected Day</h3>
+              <p class="text-[11px] text-gray-400 mt-0.5">Tap + Add to Day to drop it in or open Apple Maps</p>
+            </div>
+            <button id="toggleThingsToDoBtn" type="button" class="text-[11px] font-semibold text-teal-300 hover:text-teal-200 border border-teal-500/30 bg-teal-500/10 rounded-lg px-2.5 py-1 transition">
+              Hide
+            </button>
+          </div>
+          <div id="thingsToDoList" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+        </div>
+      </section>
+
+      <!-- Nightly Book Tracker: The Simple Path to Wealth -->
+      <section aria-label="Reading Tracker" class="rounded-2xl border border-indigo-500/25 bg-gradient-to-br from-indigo-950/30 via-[#0d1413] to-[#0b1110] p-4 shadow-xl shadow-black/30 space-y-3">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold text-white">Reading: The Simple Path to Wealth</h2>
+            <p class="text-[11px] text-indigo-200/80">JL Collins &bull; Nightly block 9:30 – 10:00 PM before sleep</p>
+          </div>
+          <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-200 border border-indigo-400/30">
+            Index &amp; Wealth
+          </span>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label for="bookChapterInput" class="block text-[10px] font-semibold text-gray-400 uppercase mb-1">Chapter / Part</label>
+            <input id="bookChapterInput" type="text" placeholder="e.g., Ch. 12 Index Funds" class="w-full rounded-xl bg-white/[0.06] border border-white/10 focus:border-indigo-400 focus:outline-none px-3 py-2 text-xs text-white" />
+          </div>
+          <div>
+            <label for="bookPageInput" class="block text-[10px] font-semibold text-gray-400 uppercase mb-1">Current Page</label>
+            <input id="bookPageInput" type="number" min="0" placeholder="e.g., 148" class="w-full rounded-xl bg-white/[0.06] border border-white/10 focus:border-indigo-400 focus:outline-none px-3 py-2 text-xs text-white tabular-nums" />
+          </div>
+        </div>
+        <div class="flex items-center justify-between gap-2">
+          <input id="bookNoteInput" type="text" placeholder="Quick takeaway (e.g., VTSAX & chill)..." class="flex-1 rounded-xl bg-white/[0.06] border border-white/10 focus:border-indigo-400 focus:outline-none px-3 py-2 text-xs text-white" />
+          <button id="saveBookBtn" type="button" class="shrink-0 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white font-bold text-xs px-3.5 py-2 transition">Save</button>
+        </div>
+      </section>
+
+      <!-- 3-Day Muscle & Abs Split Tracker -->
+      <section aria-label="Gym & Abs Plan" class="space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-sm font-bold text-white tracking-tight">3-Day Muscle &amp; Abs Plan</h2>
+            <p class="text-[11px] text-gray-400">Upper A, Lower &amp; Core, Upper B &bull; Saves automatically</p>
+          </div>
+          <button id="resetWorkoutBtn" type="button" class="text-[11px] font-medium text-gray-400 hover:text-emerald-400 border border-white/10 hover:border-emerald-500/30 rounded-lg px-2.5 py-1.5 transition">
+            Reset Day
+          </button>
+        </div>
+
+        <div id="workoutTabs" class="grid grid-cols-3 gap-2"></div>
+
+        <div class="rounded-xl border border-white/10 bg-white/[0.02] p-3">
+          <div class="flex items-center justify-between text-xs mb-1.5">
+            <span id="workoutProgressLabel" class="font-medium text-gray-300">0 of 7 completed</span>
+            <span id="workoutProgressPct" class="font-bold text-emerald-400">0%</span>
+          </div>
+          <div class="h-2 w-full rounded-full bg-white/10 overflow-hidden">
+            <div id="workoutProgressBar" class="h-full w-0 bg-gradient-to-r from-emerald-500 to-teal-400 rounded-full transition-all duration-300"></div>
+          </div>
+        </div>
+
+        <div id="exerciseList" class="space-y-2"></div>
+      </section>
+
+      <!-- Sauna Timer -->
+      <section aria-label="Sauna Recovery Timer" class="rounded-2xl border border-teal-500/25 bg-gradient-to-br from-teal-950/40 via-[#0d1413] to-[#0b1110] p-4 shadow-xl shadow-black/40">
+        <div class="flex items-start justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-sm font-bold text-white flex items-center gap-1.5">
+              <span class="inline-block h-2 w-2 rounded-full bg-amber-400 animate-pulse"></span>
+              Sauna Timer
+            </h2>
+            <p class="text-[11px] text-teal-200/70">Post-lift recovery &bull; Mon, Thu &amp; optional Fri/Sat</p>
+          </div>
+          <div class="flex gap-1.5">
+            <button data-sauna-mins="10" class="sauna-preset rounded-lg border border-white/10 bg-white/5 hover:bg-teal-500/20 px-2.5 py-1 text-xs font-semibold text-gray-200 transition">10m</button>
+            <button data-sauna-mins="12" class="sauna-preset rounded-lg border border-teal-400/50 bg-teal-500/20 px-2.5 py-1 text-xs font-semibold text-teal-200 transition">12m</button>
+            <button data-sauna-mins="15" class="sauna-preset rounded-lg border border-white/10 bg-white/5 hover:bg-teal-500/20 px-2.5 py-1 text-xs font-semibold text-gray-200 transition">15m</button>
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-4 py-2">
+          <div class="text-center sm:text-left">
+            <div id="saunaDisplay" class="text-5xl font-extrabold tracking-tight tabular-nums text-white">12:00</div>
+            <p id="saunaStatus" class="text-xs text-teal-300/80 mt-1">Ready when you step in</p>
+          </div>
+          <div class="flex items-center gap-2 w-full sm:w-auto">
+            <button id="saunaStartBtn" type="button" class="flex-1 sm:flex-none rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-gray-950 font-bold text-sm px-6 py-2.5 shadow-lg shadow-emerald-900/40 active:scale-[0.98] transition">
+              Start
+            </button>
+            <button id="saunaResetBtn" type="button" class="rounded-xl border border-white/15 bg-white/5 hover:bg-white/10 text-gray-200 font-semibold text-sm px-4 py-2.5 active:scale-[0.98] transition">
+              Reset
+            </button>
+          </div>
+        </div>
+
+        <div class="mt-3 pt-3 border-t border-white/10 flex items-center gap-2 text-[11px] text-teal-200/80">
+          <span>Hydration reminder: <strong>Drink 16–20 oz water after!</strong></span>
+        </div>
+      </section>
+
+      <!-- Optional Run Cards -->
+      <section aria-label="Optional Runs" class="space-y-3">
+        <h2 class="text-sm font-bold text-white tracking-tight">Optional Runs &amp; Recovery</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-xs font-bold text-emerald-400 uppercase tracking-wide">Tuesday Run</span>
+              <span class="text-[11px] rounded-full bg-emerald-500/15 text-emerald-300 px-2 py-0.5 font-medium">20–30 min</span>
+            </div>
+            <p class="text-xs text-gray-300 leading-relaxed">
+              Easy conversational jog outside work hours. Keeps you lean for visible abs without taxing lifting recovery.
+            </p>
+          </div>
+          <div class="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-xs font-bold text-teal-400 uppercase tracking-wide">Saturday Run</span>
+              <span class="text-[11px] rounded-full bg-teal-500/15 text-teal-300 px-2 py-0.5 font-medium">30–40 min</span>
+            </div>
+            <p class="text-xs text-gray-300 leading-relaxed">
+              Optional steady endurance run. Pair with a <strong>15 min sauna</strong> before weekend plans.
+            </p>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- VIEW: PAYCHECK SPLIT CALCULATOR & 1-CLICK BANKING -->
+    <section id="view-money" class="view-panel hidden space-y-4">
+      <div class="rounded-2xl border border-emerald-500/25 bg-gradient-to-br from-emerald-950/35 via-[#0d1413] to-[#0b1110] p-4 space-y-4 shadow-xl shadow-black/30">
+        <div class="flex flex-wrap items-start justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold text-white">Paycheck Split Calculator</h2>
+            <p class="text-[11px] text-gray-400">
+              Baseline from $1,100 check: $50 Stocks &bull; $50 Roth &bull; $450 EverBank &bull; $550 Spend/BofA
+            </p>
+          </div>
+          <div class="flex rounded-lg bg-white/[0.05] p-0.5 border border-white/10">
+            <button id="modeProportionalBtn" type="button" class="rounded-md px-2.5 py-1 text-[11px] font-bold bg-emerald-500 text-gray-950">Proportional %</button>
+            <button id="modeFixedBtn" type="button" class="rounded-md px-2.5 py-1 text-[11px] font-bold text-gray-300">$50/$50 First</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="paycheckInput" class="block text-[11px] font-semibold text-gray-300 mb-1">Paycheck Amount ($)</label>
+            <input id="paycheckInput" type="number" min="0" step="10" value="1100" class="w-full rounded-xl bg-white/[0.07] border border-white/15 focus:border-emerald-400 focus:outline-none px-3.5 py-2.5 text-base font-bold text-white tabular-nums" />
+          </div>
+          <div>
+            <label for="gasTanksInput" class="block text-[11px] font-semibold text-gray-300 mb-1">2024 Corolla SE Gas Tanks (~$45/tank)</label>
+            <input id="gasTanksInput" type="number" min="0" max="6" step="1" value="1" class="w-full rounded-xl bg-white/[0.07] border border-white/15 focus:border-emerald-400 focus:outline-none px-3.5 py-2.5 text-base font-bold text-amber-300 tabular-nums" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="rounded-xl border border-sky-500/25 bg-sky-500/10 p-3">
+            <div class="text-[10px] font-bold uppercase text-sky-300">Stocks (Robinhood)</div>
+            <div id="outStocks" class="text-xl font-extrabold text-white tabular-nums mt-0.5">$50.00</div>
+            <div id="outStocksPct" class="text-[10px] text-sky-200/80">4.5%</div>
+          </div>
+          <div class="rounded-xl border border-indigo-500/25 bg-indigo-500/10 p-3">
+            <div class="text-[10px] font-bold uppercase text-indigo-300">Retirement (Roth IRA)</div>
+            <div id="outRoth" class="text-xl font-extrabold text-white tabular-nums mt-0.5">$50.00</div>
+            <div id="outRothPct" class="text-[10px] text-indigo-200/80">4.5%</div>
+          </div>
+          <div class="rounded-xl border border-emerald-500/25 bg-emerald-500/10 p-3">
+            <div class="text-[10px] font-bold uppercase text-emerald-300">Save (EverBank HYSA)</div>
+            <div id="outEverbank" class="text-xl font-extrabold text-white tabular-nums mt-0.5">$450.00</div>
+            <div id="outEverbankPct" class="text-[10px] text-emerald-200/80">40.9%</div>
+          </div>
+          <div class="rounded-xl border border-amber-500/25 bg-amber-500/10 p-3">
+            <div class="text-[10px] font-bold uppercase text-amber-300">Spend / Buffer (BofA)</div>
+            <div id="outSpend" class="text-xl font-extrabold text-white tabular-nums mt-0.5">$550.00</div>
+            <div id="outGasNote" class="text-[10px] text-amber-200/80">Includes ~$45 gas</div>
+          </div>
+        </div>
+
+        <div class="rounded-xl border border-white/10 bg-black/25 p-3 text-[11px] text-gray-300 flex items-center justify-between">
+          <span>Paydays: <strong>3 days after the 15th &amp; 30th</strong></span>
+          <span id="nextPaydayLabel" class="text-emerald-300 font-semibold"></span>
+        </div>
+      </div>
+
+      <!-- 1-Click Banking Launchers -->
+      <div class="rounded-2xl border border-white/10 bg-white/[0.03] p-4 space-y-2.5">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-gray-400">1-Click Banking Launchers</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <a href="https://www.bankofamerica.com" target="_blank" rel="noopener noreferrer" class="rounded-xl border border-white/10 bg-white/[0.05] hover:bg-red-500/15 hover:border-red-400/40 p-3 text-center transition">
+            <div class="text-xs font-bold text-white">Bank of America</div>
+            <div class="text-[10px] text-gray-400 mt-0.5">Spend &amp; Gas</div>
+          </a>
+          <a href="https://robinhood.com" target="_blank" rel="noopener noreferrer" class="rounded-xl border border-white/10 bg-white/[0.05] hover:bg-emerald-500/15 hover:border-emerald-400/40 p-3 text-center transition">
+            <div class="text-xs font-bold text-white">Robinhood</div>
+            <div class="text-[10px] text-gray-400 mt-0.5">Stocks &amp; Roth IRA</div>
+          </a>
+          <a href="https://www.everbank.com" target="_blank" rel="noopener noreferrer" class="rounded-xl border border-white/10 bg-white/[0.05] hover:bg-teal-500/15 hover:border-teal-400/40 p-3 text-center transition">
+            <div class="text-xs font-bold text-white">EverBank</div>
+            <div class="text-[10px] text-gray-400 mt-0.5">High-Yield Savings</div>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW: CANVAS .ICS IMPORTER -->
+    <section id="view-canvas" class="view-panel hidden space-y-4">
+      <div class="rounded-2xl border border-emerald-500/25 bg-gradient-to-br from-emerald-950/30 via-[#0d1413] to-[#0b1110] p-4 space-y-3 shadow-xl shadow-black/30">
+        <div>
+          <h2 class="text-sm font-bold text-white">My Canvas Calendar Feeds</h2>
+          <p class="text-[11px] text-gray-400 mt-0.5">
+            Copy into iPhone <strong>Settings &rarr; Calendar &rarr; Accounts &rarr; Add Account &rarr; Other &rarr; Add Subscribed Calendar</strong>, or download and upload below.
+          </p>
+        </div>
+
+        <div class="space-y-2.5">
+          <div class="rounded-xl border border-teal-500/25 bg-white/[0.03] p-3 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-teal-300">West Valley (WV) Canvas Feed</span>
+              <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-teal-500/15 text-teal-300 border border-teal-500/30">Winter '27</span>
+            </div>
+            <div class="text-[10px] text-gray-400 font-mono truncate bg-black/30 rounded-lg px-2.5 py-1.5 border border-white/5">
+              https://wvm.instructure.com/feeds/calendars/user_ff0052f4-704d-45e3-8480-60d36dc8b830.ics
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" data-copy-feed="https://wvm.instructure.com/feeds/calendars/user_ff0052f4-704d-45e3-8480-60d36dc8b830.ics" class="copy-feed-btn rounded-lg bg-emerald-500 hover:bg-emerald-400 text-gray-950 font-bold text-xs py-2 transition">Copy Link</button>
+              <a href="https://wvm.instructure.com/feeds/calendars/user_ff0052f4-704d-45e3-8480-60d36dc8b830.ics" target="_blank" rel="noopener noreferrer" class="flex items-center justify-center rounded-lg border border-teal-400/40 bg-teal-500/15 hover:bg-teal-500/25 text-teal-200 font-bold text-xs py-2 transition">Download .ics</a>
+            </div>
+          </div>
+
+          <div class="rounded-xl border border-sky-500/25 bg-white/[0.03] p-3 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-sky-300">SJSU Canvas Feed</span>
+              <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30">Spring '27</span>
+            </div>
+            <div class="text-[10px] text-gray-400 font-mono truncate bg-black/30 rounded-lg px-2.5 py-1.5 border border-white/5">
+              https://sjsu.instructure.com/feeds/calendars/user_neB8b6m0wGACJxpMjBhPma2zw7xEuHeL1zeyTtjH.ics
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" data-copy-feed="https://sjsu.instructure.com/feeds/calendars/user_neB8b6m0wGACJxpMjBhPma2zw7xEuHeL1zeyTtjH.ics" class="copy-feed-btn rounded-lg bg-emerald-500 hover:bg-emerald-400 text-gray-950 font-bold text-xs py-2 transition">Copy Link</button>
+              <a href="https://sjsu.instructure.com/feeds/calendars/user_neB8b6m0wGACJxpMjBhPma2zw7xEuHeL1zeyTtjH.ics" target="_blank" rel="noopener noreferrer" class="flex items-center justify-center rounded-lg border border-sky-400/40 bg-sky-500/15 hover:bg-sky-500/25 text-sky-200 font-bold text-xs py-2 transition">Download .ics</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="rounded-2xl border border-white/10 bg-white/[0.03] p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-sm font-bold text-white">Canvas Deadlines (.ics Importer)</h2>
+            <p class="text-[11px] text-gray-400">Upload SJSU &amp; West Valley Canvas calendar feeds</p>
+          </div>
+          <button id="clearCanvasBtn" type="button" class="text-[11px] font-medium text-red-300 hover:text-red-200 border border-red-500/25 bg-red-500/10 rounded-lg px-2.5 py-1 transition">Clear All</button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <label class="flex flex-col items-center justify-center rounded-xl border border-dashed border-sky-400/40 bg-sky-500/5 hover:bg-sky-500/10 p-3.5 cursor-pointer transition text-center">
+            <span class="text-xs font-bold text-sky-300">Upload SJSU Canvas (.ics)</span>
+            <span class="text-[10px] text-gray-400 mt-0.5">Spring 2027 deadlines</span>
+            <input id="sjsuIcsInput" type="file" accept=".ics,text/calendar" class="hidden" />
+          </label>
+          <label class="flex flex-col items-center justify-center rounded-xl border border-dashed border-teal-400/40 bg-teal-500/5 hover:bg-teal-500/10 p-3.5 cursor-pointer transition text-center">
+            <span class="text-xs font-bold text-teal-300">Upload West Valley (.ics)</span>
+            <span class="text-[10px] text-gray-400 mt-0.5">Winter 2027 C2001 / ECON</span>
+            <input id="wvcIcsInput" type="file" accept=".ics,text/calendar" class="hidden" />
+          </label>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5">
+        <button data-school-filter="ALL" class="school-filter rounded-lg px-2.5 py-1 text-xs font-semibold bg-emerald-500 text-gray-950">All</button>
+        <button data-school-filter="SJSU" class="school-filter rounded-lg px-2.5 py-1 text-xs font-semibold bg-white/[0.05] text-gray-300 border border-white/10">SJSU</button>
+        <button data-school-filter="WVC" class="school-filter rounded-lg px-2.5 py-1 text-xs font-semibold bg-white/[0.05] text-gray-300 border border-white/10">WVC</button>
+      </div>
+
+      <div id="canvasEventsList" class="space-y-2"></div>
+    </section>
+
+    <!-- VIEW: AI SCHEDULE ASSISTANT -->
+    <section id="view-assistant" class="view-panel hidden space-y-3">
+      <div class="rounded-2xl border border-emerald-500/25 bg-white/[0.03] flex flex-col h-[520px] shadow-xl shadow-black/40 overflow-hidden">
+        <div class="px-4 py-3 border-b border-white/10 bg-emerald-950/25 flex items-center justify-between">
+          <div>
+            <h2 class="text-sm font-bold text-white flex items-center gap-1.5">
+              <span class="h-2 w-2 rounded-full bg-emerald-400"></span>
+              AI Schedule Assistant
+            </h2>
+            <p class="text-[11px] text-emerald-300/80">Modifies <span id="assistantWeekLabel">this week</span> &bull; <span id="assistantTermLabel">Winter 2027 (WVC / MC)</span></p>
+          </div>
+          <button id="assistantResetBtn" type="button" class="text-[11px] font-semibold text-gray-300 hover:text-amber-300 border border-white/10 rounded-lg px-2.5 py-1 transition">
+            Reset Week
+          </button>
+        </div>
+
+        <div id="chatMessages" class="flex-1 overflow-y-auto p-4 space-y-3">
+          <div class="chat-bubble-ai rounded-2xl rounded-tl-sm px-3.5 py-2.5 text-xs leading-relaxed max-w-[90%]">
+            Tell me any trip or appointment for the active week—for example:
+            <ul class="list-disc list-inside mt-1.5 text-teal-200/90 space-y-0.5">
+              <li>"Next Saturday I'm going to Ferry Building SF"</li>
+              <li>"Sunday I'm going fishing at Santa Cruz Municipal Wharf"</li>
+              <li>"Dentist Tuesday at 2 PM"</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="px-3 py-2 border-t border-white/5 flex gap-1.5 overflow-x-auto no-scrollbar">
+          <button type="button" class="quick-prompt shrink-0 rounded-full bg-white/[0.06] hover:bg-emerald-500/20 border border-white/10 px-3 py-1 text-[11px] text-gray-300 transition">Saturday SF Ferry Building</button>
+          <button type="button" class="quick-prompt shrink-0 rounded-full bg-white/[0.06] hover:bg-emerald-500/20 border border-white/10 px-3 py-1 text-[11px] text-gray-300 transition">Sunday fishing Santa Cruz Wharf</button>
+          <button type="button" class="quick-prompt shrink-0 rounded-full bg-white/[0.06] hover:bg-emerald-500/20 border border-white/10 px-3 py-1 text-[11px] text-gray-300 transition">Dentist Tue 2 PM</button>
+        </div>
+
+        <form id="chatForm" class="p-3 border-t border-white/10 bg-[#0b1110] flex gap-2">
+          <input id="chatInput" type="text" placeholder="e.g., Next Saturday I'm going to SF..." class="flex-1 rounded-xl bg-white/[0.06] border border-white/10 focus:border-emerald-400 focus:outline-none px-3.5 py-2.5 text-xs text-white placeholder-gray-500" />
+          <button id="chatSendBtn" type="submit" class="shrink-0 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-gray-950 font-bold text-xs px-4 py-2.5 transition disabled:opacity-50">Send</button>
+        </form>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-300">
+    <div id="toastMsg" class="rounded-full bg-emerald-500 text-gray-950 font-semibold text-xs px-4 py-2 shadow-xl shadow-black/50"></div>
+  </div>
+
+  <script>
+    // =========================================================
+    // 1. PERSISTENCE KEYS & STATE
+    // =========================================================
+    const KEYS = {
+      term: 'planner_term_v3',
+      workouts: 'planner_workouts_v3',
+      overrides: 'planner_week_overrides_v3',
+      canvas: 'planner_canvas_events_v3',
+      book: 'planner_book_simple_path_v3',
+      money: 'planner_money_v3',
+    };
+
+    const DAY_ORDER = ['sat', 'sun', 'mon', 'tue', 'wed', 'thu', 'fri'];
+
+    let activeTerm = localStorage.getItem(KEYS.term) || 'winter';
+    let checkedExercises = JSON.parse(localStorage.getItem(KEYS.workouts) || '{}');
+    let scheduleOverrides = JSON.parse(localStorage.getItem(KEYS.overrides) || '{}');
+    let canvasEvents = JSON.parse(localStorage.getItem(KEYS.canvas) || '[]');
+    let bookState = JSON.parse(localStorage.getItem(KEYS.book) || '{"chapter":"","page":"","note":""}');
+    let moneyState = JSON.parse(localStorage.getItem(KEYS.money) || '{"paycheck":1100,"tanks":1,"mode":"proportional"}');
+
+    let selectedWorkoutKey = 'upperA';
+    let schoolFilter = 'ALL';
+    let thingsToDoOpen = true;
+
+    // Anchor: Saturday, Dec 26, 2026 (weekOffset = 0)
+    const BASE_SATURDAY = new Date(2026, 11, 26); // Dec 26, 2026
+    let weekOffset = 0;
+    let selectedDayId = 'sat';
+
+    // Header date display
+    const nowReal = new Date();
+    document.getElementById('currentDayLabel').textContent = nowReal.toLocaleDateString('en-US', {
+      weekday: 'short',
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+    });
+
+    function getSaturdayOfWeek(offset) {
+      const d = new Date(BASE_SATURDAY);
+      d.setDate(BASE_SATURDAY.getDate() + offset * 7);
+      return d;
+    }
+
+    function getDateForDayId(dayId) {
+      const idx = DAY_ORDER.indexOf(dayId);
+      const sat = getSaturdayOfWeek(weekOffset);
+      const d = new Date(sat);
+      d.setDate(sat.getDate() + (idx >= 0 ? idx : 0));
+      return d;
+    }
+
+    function formatIsoDate(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function getWeekKey() {
+      return `${activeTerm}_${formatIsoDate(getSaturdayOfWeek(weekOffset))}`;
+    }
+
+    function isSameCalendarDay(a, b) {
+      return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+    }
+
+    // GF is away until January 23, 2027 (restores automatically on 2027-01-23)
+    function isGfAwayOnDate(dateObj) {
+      return formatIsoDate(dateObj) < '2027-01-23';
+    }
+
+    function isGfScheduleItem(item) {
+      if (!item) return false;
+      if (item.type === 'gf') return true;
+      const text = `${item.title || ''} ${item.sub || ''} ${item.mapsQuery || ''}`.toLowerCase();
+      return text.includes('gf') || text.includes('date') || text.includes('south parking lot sjsu') || text.includes('south sjsu');
+    }
+
+    // =========================================================
+    // 2. FEDERAL HOLIDAYS (2026 & 2027) & PAYDAYS (+3 after 15th/30th)
+    // =========================================================
+    const FEDERAL_HOLIDAYS = {
+      '2026-01-01': "New Year's Day",
+      '2026-01-19': 'MLK Jr. Day',
+      '2026-02-16': "Presidents' Day",
+      '2026-05-25': 'Memorial Day',
+      '2026-06-19': 'Juneteenth',
+      '2026-07-03': 'Independence Day (Obs.)',
+      '2026-09-07': 'Labor Day',
+      '2026-10-12': 'Columbus Day',
+      '2026-11-11': 'Veterans Day',
+      '2026-11-26': 'Thanksgiving Day',
+      '2026-12-25': 'Christmas Day',
+      '2027-01-01': "New Year's Day",
+      '2027-01-18': 'MLK Jr. Day',
+      '2027-02-15': "Presidents' Day",
+      '2027-05-31': 'Memorial Day',
+      '2027-06-18': 'Juneteenth (Obs.)',
+      '2027-07-05': 'Independence Day (Obs.)',
+      '2027-09-06': 'Labor Day',
+      '2027-10-11': 'Columbus Day',
+      '2027-11-11': 'Veterans Day',
+      '2027-11-25': 'Thanksgiving Day',
+      '2027-12-24': 'Christmas Day (Obs.)',
+    };
+
+    function getPaydayDateForBase(year, month, baseDay) {
+      const lastDay = new Date(year, month + 1, 0).getDate();
+      const clampedBase = Math.min(baseDay, lastDay);
+      return new Date(year, month, clampedBase + 3);
+    }
+
+    function isPayday(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = dateObj.getMonth();
+      const p1 = getPaydayDateForBase(y, m, 15);
+      const p2 = getPaydayDateForBase(y, m, 30);
+      return isSameCalendarDay(dateObj, p1) || isSameCalendarDay(dateObj, p2);
+    }
+
+    function getNextPayday(fromDate) {
+      for (let i = 0; i < 45; i++) {
+        const candidate = new Date(fromDate);
+        candidate.setDate(fromDate.getDate() + i);
+        if (isPayday(candidate)) return candidate;
+      }
+      return fromDate;
+    }
+
+    // =========================================================
+    // 3. SCHEDULES (Winter 2027 Pre-Term vs Jan 4–28 Async + Spring 2027)
+    // =========================================================
+    const WINTER_PRE_TERM_ITEMS = {
+      sat: [
+        { time: 'Morning', title: 'Optional Run (30–40 min) or 15m Sauna', sub: 'Active recovery', type: 'run' },
+        { time: 'Afternoon & Evening', title: 'Weekend Date Day with GF', sub: 'South Parking Lot SJSU', type: 'gf', mapsQuery: 'South Parking Lot SJSU, San Jose, CA' },
+        { time: '9:30 – 10:00 PM', title: 'Read: The Simple Path to Wealth', sub: 'JL Collins • Nightly wind-down', type: 'hw' },
+      ],
+      sun: [
+        { time: 'Morning', title: 'Rest, Meal Prep & Laundry', sub: 'Prep for Monday', type: 'rest' },
+        { time: 'Evening', title: 'GF Hangout & Read JL Collins', sub: '9:30 PM reading • Sleep by 10:30 PM', type: 'gf' },
+      ],
+      mon: [
+        { time: '8:00 AM – 4:30 PM', title: 'Work (Pre-Winter Term)', sub: '963 Ames Dr, Milpitas', type: 'work', mapsQuery: '963 Ames Dr, Milpitas, CA' },
+        { time: '4:45 – 6:00 PM', title: 'Gym Day 1: Upper Body A + Abs + 12m Sauna', sub: '24 Hr Fitness Milpitas', type: 'gym', mapsQuery: '24 Hour Fitness, Milpitas, CA' },
+        { time: '9:30 – 10:00 PM', title: 'Read: The Simple Path to Wealth', sub: 'JL Collins • Sleep by 10:30 PM', type: 'hw' },
+      ],
+      tue: [
+        { time: '8:00 AM – 4:30 PM', title: 'Work (Pre-Winter Term)', sub: '963 Ames Dr, Milpitas', type: 'work', mapsQuery: '963 Ames Dr, Milpitas, CA' },
+        { time: '5:00 – 5:35 PM', title: 'Optional Run (20–30 min)', sub: 'Easy pace outside work hours', type: 'run' },
+        { time: '9:30 – 10:00 PM', title: 'Read: The Simple Path to Wealth', sub: 'JL Collins • Sleep by 10:30 PM', type: 'hw' },
+      ],
+      wed: [
+        { time: '8:00 AM – 4:30 PM', title: 'Work (Pre-Winter Term)', sub: '963 Ames Dr, Milpitas', type: 'work', mapsQuery: '963 Ames Dr, Milpitas, CA' },
+        { time: 'Evening', title: 'Mid-Week Rest & Recovery', sub: 'Read JL Collins 9:30–10:00 PM', type: 'rest' },
+      ],
+      thu: [
+        { time: '8:00 AM – 4:30 PM', title: 'Work (Pre-Winter Term)', sub: '963 Ames Dr, Milpitas', type: 'work', mapsQuery: '963 Ames Dr, Milpitas, CA' },
+        { time: '4:45 – 6:10 PM', title: 'Gym Day 2: Lower Body & Core + Sauna', sub: '24 Hr Fitness Milpitas', type: 'gym', mapsQuery: '24 Hour Fitness, Milpitas, CA' },
+        { time: '9:30 – 10:00 PM', title: 'Read: The Simple Path to Wealth', sub: 'JL Collins • Sleep by 10:30 PM', type: 'hw' },
+      ],
+      fri: [
+        { time: '8:00 AM – 4:30 PM', title: 'Work (Pre-Winter Term)', sub: '963 Ames Dr, Milpitas', type: 'work', mapsQuery: '963 Ames Dr, Milpitas, CA' },
+        { time: '4:45 – 6:00 PM', title: 'Gym Day 3: Upper Body B + Abs', sub: 'Optional 10m Sauna', type: 'gym', mapsQuery: '24 Hour Fitness, Milpitas, CA' },
+        { time: 'Evening', title: 'Date Night with GF', sub: 'Read JL Collins 9:30–10:00 PM', type: 'gf' },
+      ],
+    };
+
+    const WINTER_ACTIVE_ITEMS = {
+      sat: [
+        { time: 'Morning', title: 'Optional Run (30–40 min) or 15m Sauna', sub: 'Active recovery', type: 'run' },
+        { time: 'Afternoon', title: 'C2001 / ECON Async Catch-Up', sub: 'Mission College CRN 10640', type: 'hw' },
+        { time: '9:30 – 10:00 PM', title: 'Read: The Simple Path to Wealth', sub: 'JL Collins', type: 'hw' },
+      ],
+      sun: [
+        { time: 'Morning', title: 'Rest, Meal Prep & Laundry', sub: 'Prep for Monday', type: 'rest' },
+        { time: '9:30 – 10:00 PM', title: 'Read: The Simple Path to Wealth', sub: 'JL Collins • Sleep by 10:30 PM', type: 'hw' },
+      ],
+      mon: [
+        { time: '8:00 AM – 4:30 PM', title: 'Work (Async Winter Term)', sub: '963 Ames Dr, Milpitas', type: 'work', mapsQuery: '963 Ames Dr, Milpitas, CA' },
+        { time: '4:45 – 6:00 PM', title: 'Gym Day 1: Upper Body A + Abs + Sauna', sub: '24 Hr Fitness Milpitas', type: 'gym', mapsQuery: '24 Hour Fitness, Milpitas, CA' },
+        { time: '6:30 – 8:00 PM', title: 'Async C2001 / ECON 1A & 1B Study', sub: 'Mission College CRN 10640', type: 'hw' },
+        { time: '9:30 – 10:00 PM', title: 'Read: The Simple Path to Wealth', sub: 'JL Collins • Sleep by 10:30 PM', type: 'hw' },
+      ],
+      tue: [
+        { time: '8:00 AM – 4:30 PM', title: 'Work (Async Winter Term)', sub: '963 Ames Dr, Milpitas', type: 'work', mapsQuery: '963 Ames Dr, Milpitas, CA' },
+        { time: '5:00 – 5:35 PM', title: 'Optional Run (20–30 min)', sub: 'Low-impact cardio', type: 'run' },
+        { time: '6:30 – 8:00 PM', title: 'Async C2001 / ECON Study Block', sub: 'Problem sets & quizzes', type: 'hw' },
+        { time: '9:30 – 10:00 PM', title: 'Read: The Simple Path to Wealth', sub: 'JL Collins', type: 'hw' },
+      ],
+      wed: [
+        { time: '8:00 AM – 4:30 PM', title: 'Work (Async Winter Term)', sub: '963 Ames Dr, Milpitas', type: 'work', mapsQuery: '963 Ames Dr, Milpitas, CA' },
+        { time: '9:30 – 10:00 PM', title: 'Read: The Simple Path to Wealth', sub: 'JL Collins • Rest day', type: 'rest' },
+      ],
+      thu: [
+        { time: '8:00 AM – 4:30 PM', title: 'Work (Async Winter Term)', sub: '963 Ames Dr, Milpitas', type: 'work', mapsQuery: '963 Ames Dr, Milpitas, CA' },
+        { time: '4:45 – 6:10 PM', title: 'Gym Day 2: Lower Body & Core + Sauna', sub: '24 Hr Fitness Milpitas', type: 'gym', mapsQuery: '24 Hour Fitness, Milpitas, CA' },
+        { time: '9:30 – 10:00 PM', title: 'Read: The Simple Path to Wealth', sub: 'JL Collins', type: 'hw' },
+      ],
+      fri: [
+        { time: '8:00 AM – 4:30 PM', title: 'Work (Async Winter Term)', sub: '963 Ames Dr, Milpitas', type: 'work', mapsQuery: '963 Ames Dr, Milpitas, CA' },
+        { time: '4:45 – 6:00 PM', title: 'Gym Day 3: Upper Body B + Abs', sub: 'Optional 10m Sauna', type: 'gym', mapsQuery: '24 Hour Fitness, Milpitas, CA' },
+        { time: '9:30 – 10:00 PM', title: 'Read: The Simple Path to Wealth', sub: 'JL Collins', type: 'hw' },
+      ],
+    };
+
+    const SPRING_ITEMS = {
+      sat: [
+        { time: 'Morning', title: 'Optional Run (30–40 min) or 15m Sauna', sub: 'Active recovery', type: 'run' },
+        { time: 'Afternoon & Evening', title: 'Weekend Date Day with GF', sub: 'South Parking Lot SJSU', type: 'gf', mapsQuery: 'South Parking Lot SJSU, San Jose, CA' },
+        { time: '9:30 – 10:00 PM', title: 'Read: The Simple Path to Wealth', sub: 'JL Collins', type: 'hw' },
+      ],
+      sun: [
+        { time: 'Morning', title: 'Full Rest, Meal Prep & Laundry', sub: 'SJSU Canvas check', type: 'rest' },
+        { time: '9:30 – 10:00 PM', title: 'Read: The Simple Path to Wealth', sub: 'JL Collins • Sleep by 10:30 PM', type: 'hw' },
+      ],
+      mon: [
+        { time: '7:30 – 10:15 AM', title: 'SJSU In-Person: HIST 15 & CCS 30', sub: 'DMH 227 & HGH 124', type: 'class' },
+        { time: '11:00 AM – 4:30 PM', title: 'Work', sub: '963 Ames Dr, Milpitas', type: 'work', mapsQuery: '963 Ames Dr, Milpitas, CA' },
+        { time: '4:45 – 6:00 PM', title: 'Gym Day 1: Upper Body A + Abs + Sauna', sub: '24 Hr Fitness Milpitas', type: 'gym', mapsQuery: '24 Hour Fitness, Milpitas, CA' },
+        { time: '9:30 – 10:00 PM', title: 'Read: The Simple Path to Wealth', sub: 'JL Collins', type: 'hw' },
+      ],
+      tue: [
+        { time: '9:00 – 10:30 AM', title: 'Online HW Block (SJSU)', sub: 'COMM 20 / NUFS 16 / POLS 3', type: 'hw' },
+        { time: '11:00 AM – 4:30 PM', title: 'Work', sub: '963 Ames Dr, Milpitas', type: 'work', mapsQuery: '963 Ames Dr, Milpitas, CA' },
+        { time: '9:30 – 10:00 PM', title: 'Read: The Simple Path to Wealth', sub: 'JL Collins', type: 'hw' },
+      ],
+      wed: [
+        { time: '7:30 – 10:15 AM', title: 'SJSU In-Person: HIST 15 & CCS 30', sub: 'DMH 227 & HGH 124', type: 'class' },
+        { time: '11:00 AM – 4:30 PM', title: 'Work', sub: '963 Ames Dr, Milpitas', type: 'work', mapsQuery: '963 Ames Dr, Milpitas, CA' },
+        { time: '6:00 – 8:30 PM', title: 'KIN 8 — Scuba Diving', sub: 'Spartan Complex East 160', type: 'class' },
+        { time: '9:30 – 10:00 PM', title: 'Read: The Simple Path to Wealth', sub: 'JL Collins', type: 'hw' },
+      ],
+      thu: [
+        { time: '7:45 – 9:15 AM', title: 'Gym Day 2: Lower Body & Core + Sauna', sub: '24 Hr Fitness Milpitas', type: 'gym', mapsQuery: '24 Hour Fitness, Milpitas, CA' },
+        { time: '11:00 AM – 4:30 PM', title: 'Work', sub: '963 Ames Dr, Milpitas', type: 'work', mapsQuery: '963 Ames Dr, Milpitas, CA' },
+        { time: '9:30 – 10:00 PM', title: 'Read: The Simple Path to Wealth', sub: 'JL Collins', type: 'hw' },
+      ],
+      fri: [
+        { time: '7:45 – 9:00 AM', title: 'Gym Day 3: Upper Body B + Abs', sub: 'Optional 10m Sauna', type: 'gym', mapsQuery: '24 Hour Fitness, Milpitas, CA' },
+        { time: '11:00 AM – 4:30 PM', title: 'Work', sub: '963 Ames Dr, Milpitas', type: 'work', mapsQuery: '963 Ames Dr, Milpitas, CA' },
+        { time: '9:30 – 10:00 PM', title: 'Read: The Simple Path to Wealth', sub: 'JL Collins', type: 'hw' },
+      ],
+    };
+
+    const DAY_META = {
+      sat: { short: 'Sat', full: 'Saturday', tag: 'Weekend / Prep', tagColor: 'pink' },
+      sun: { short: 'Sun', full: 'Sunday', tag: 'Rest & Reset', tagColor: 'teal' },
+      mon: { short: 'Mon', full: 'Monday', tag: 'Work + Gym 1', tagColor: 'emerald' },
+      tue: { short: 'Tue', full: 'Tuesday', tag: 'Work + Run', tagColor: 'teal' },
+      wed: { short: 'Wed', full: 'Wednesday', tag: 'Work + Rest', tagColor: 'amber' },
+      thu: { short: 'Thu', full: 'Thursday', tag: 'Work + Gym 2', tagColor: 'emerald' },
+      fri: { short: 'Fri', full: 'Friday', tag: 'Work + Gym 3', tagColor: 'pink' },
+    };
+
+    function getDefaultScheduleForCurrentWeek() {
+      return DAY_ORDER.map((id) => {
+        const meta = DAY_META[id];
+        const dateObj = getDateForDayId(id);
+        const gfAway = isGfAwayOnDate(dateObj);
+        let items;
+        if (activeTerm === 'spring') {
+          items = SPRING_ITEMS[id];
+        } else {
+          const iso = formatIsoDate(dateObj);
+          const isWinterActive = iso >= '2027-01-04' && iso <= '2027-01-28';
+          items = isWinterActive ? WINTER_ACTIVE_ITEMS[id] : WINTER_PRE_TERM_ITEMS[id];
+        }
+        const filteredItems = gfAway ? items.filter((item) => !isGfScheduleItem(item)) : items;
+        return {
+          id,
+          short: meta.short,
+          full: meta.full,
+          tag: gfAway && meta.tagColor === 'pink' ? 'Weekend / Reset' : meta.tag,
+          tagColor: gfAway && meta.tagColor === 'pink' ? 'teal' : meta.tagColor,
+          items: JSON.parse(JSON.stringify(filteredItems)),
+        };
+      });
+    }
+
+    function getActiveSchedule() {
+      const wk = getWeekKey();
+      return scheduleOverrides[wk] || getDefaultScheduleForCurrentWeek();
+    }
+
+    // =========================================================
+    // 4. THINGS TO DO + APPLE MAPS ROUTING
+    // =========================================================
+    const THINGS_TO_DO = {
+      sat: [
+        { time: '10:00 AM – 3:00 PM', title: 'San Francisco Ferry Building Trip', sub: 'Waterfront walk & coffee', type: 'run', mapsQuery: 'Ferry Building, San Francisco, CA' },
+        { time: '8:30 – 10:30 AM', title: 'Kayak at Shoreline Lake', sub: 'Mountain View', type: 'run', mapsQuery: 'Shoreline Lake, Mountain View, CA' },
+      ],
+      sun: [
+        { time: '7:30 – 11:30 AM', title: 'Fishing at Santa Cruz Municipal Wharf', sub: 'Coastal pier session', type: 'run', mapsQuery: 'Santa Cruz Municipal Wharf, Santa Cruz, CA' },
+        { time: '8:00 – 11:00 AM', title: 'Fishing at Dumbarton Pier', sub: 'South Bay pier', type: 'run', mapsQuery: 'Dumbarton Pier, Menlo Park, CA' },
+      ],
+      mon: [
+        { time: '6:30 – 8:30 PM', title: 'GF Drop-In (South SJSU Lot)', sub: 'Keep 10:30 PM sleep', type: 'gf', mapsQuery: 'South Parking Lot SJSU, San Jose, CA' },
+        { time: '8:00 – 9:00 PM', title: 'Async C2001 Sprint', sub: 'Mission College CRN 10640', type: 'hw', mapsQuery: '' },
+      ],
+      tue: [
+        { time: '6:00 – 8:30 PM', title: 'Downtown SJ Dinner with GF', sub: 'South Parking Lot SJSU', type: 'gf', mapsQuery: 'South Parking Lot SJSU, San Jose, CA' },
+        { time: '5:00 – 5:45 PM', title: 'Trail Jog at Alum Rock', sub: 'Optional cardio', type: 'run', mapsQuery: 'Alum Rock Park, San Jose, CA' },
+      ],
+      wed: [
+        { time: '5:00 – 6:00 PM', title: 'Protein Meal Prep', sub: 'Mid-week reset', type: 'rest', mapsQuery: '' },
+        { time: '6:30 – 8:00 PM', title: 'GF Hangout', sub: 'South Parking Lot SJSU', type: 'gf', mapsQuery: 'South Parking Lot SJSU, San Jose, CA' },
+      ],
+      thu: [
+        { time: '6:30 – 8:30 PM', title: 'Post-Sauna Hangout', sub: 'South Parking Lot SJSU', type: 'gf', mapsQuery: 'South Parking Lot SJSU, San Jose, CA' },
+        { time: '5:15 – 6:00 PM', title: 'Trader Joe’s Grocery Run', sub: 'Lean proteins & fruit', type: 'hw', mapsQuery: 'Trader Joe’s, San Jose, CA' },
+      ],
+      fri: [
+        { time: '6:30 – 9:30 PM', title: 'Santana Row Date Night', sub: 'Weekend kickoff', type: 'gf', mapsQuery: 'Santana Row, San Jose, CA' },
+        { time: '5:00 – 6:00 PM', title: '10m Sauna Wind-Down', sub: '24 Hr Fitness Milpitas', type: 'gym', mapsQuery: '24 Hour Fitness, Milpitas, CA' },
+      ],
+    };
+
+    function buildAppleMapsUrl(query) {
+      return `https://maps.apple.com/?daddr=${encodeURIComponent(query)}`;
+    }
+
+    function inferMapsQueryForItem(item) {
+      if (item && typeof item.mapsQuery === 'string' && item.mapsQuery.trim()) return item.mapsQuery.trim();
+      const text = `${item?.title || ''} ${item?.sub || ''}`.toLowerCase();
+      if (text.includes('fish') || text.includes('wharf')) return 'Santa Cruz Municipal Wharf, Santa Cruz, CA';
+      if (text.includes('sf') || text.includes('san francisco') || text.includes('ferry building')) return 'San Francisco, CA';
+      if (text.includes('santa cruz')) return 'Santa Cruz, CA';
+      if (text.includes('gym') || text.includes('24 hr') || text.includes('sauna')) return '24 Hour Fitness, Milpitas, CA';
+      if (text.includes('gf') || text.includes('sjsu') || text.includes('south lot')) return 'South Parking Lot SJSU, San Jose, CA';
+      return '';
+    }
+
+    const TYPE_STYLES = {
+      class: { dot: 'bg-sky-400', badge: 'bg-sky-500/15 text-sky-300 border-sky-500/25', label: 'Class' },
+      work: { dot: 'bg-amber-400', badge: 'bg-amber-500/15 text-amber-300 border-amber-500/25', label: 'Work' },
+      gym: { dot: 'bg-emerald-400', badge: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/25', label: 'Lift' },
+      run: { dot: 'bg-teal-400', badge: 'bg-teal-500/15 text-teal-300 border-teal-500/25', label: 'Run' },
+      hw: { dot: 'bg-indigo-400', badge: 'bg-indigo-500/15 text-indigo-300 border-indigo-500/25', label: 'Study' },
+      gf: { dot: 'bg-pink-400', badge: 'bg-pink-500/15 text-pink-300 border-pink-500/25', label: 'GF' },
+      rest: { dot: 'bg-teal-300', badge: 'bg-teal-500/10 text-teal-200 border-teal-500/20', label: 'Rest' },
+    };
+
+    const TAG_COLOR_CLASSES = {
+      emerald: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/25',
+      teal: 'bg-teal-500/15 text-teal-300 border-teal-500/25',
+      amber: 'bg-amber-500/15 text-amber-300 border-amber-500/25',
+      pink: 'bg-pink-500/15 text-pink-300 border-pink-500/25',
+    };
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = message;
+      toast.classList.remove('opacity-0', 'translate-y-2');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        toast.classList.remove('opacity-100', 'translate-y-0');
+      }, 2200);
+    }
+
+    // =========================================================
+    // 5. RENDERING: TERM, MILESTONES, WEEK, DAY PILLS, SCHEDULE
+    // =========================================================
+    function renderTermSwitcher() {
+      const winterBtn = document.getElementById('termWinterBtn');
+      const springBtn = document.getElementById('termSpringBtn');
+      const activeCls = 'rounded-lg py-1.5 text-xs font-bold transition bg-gradient-to-r from-emerald-500 to-teal-500 text-gray-950 shadow';
+      const inactiveCls = 'rounded-lg py-1.5 text-xs font-bold transition text-gray-400 hover:text-white';
+
+      winterBtn.className = activeTerm === 'winter' ? activeCls : inactiveCls;
+      springBtn.className = activeTerm === 'spring' ? activeCls : inactiveCls;
+
+      document.getElementById('scheduleTitle').textContent =
+        activeTerm === 'winter' ? 'Winter 2027 Schedule (WVC / MC)' : 'Spring 2027 Schedule (SJSU)';
+      document.getElementById('assistantTermLabel').textContent =
+        activeTerm === 'winter' ? 'Winter 2027 (WVC / MC)' : 'Spring 2027 (SJSU)';
+
+      const hasOverride = !!scheduleOverrides[getWeekKey()];
+      document.getElementById('overrideBanner').classList.toggle('hidden', !hasOverride);
+      document.getElementById('overrideWeekLabel').textContent = formatIsoDate(getSaturdayOfWeek(weekOffset));
+
+      const sat = getSaturdayOfWeek(weekOffset);
+      const wkLabel = `Sat ${sat.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`;
+      document.getElementById('assistantWeekLabel').textContent = wkLabel;
+
+      const bannerText = document.getElementById('termMilestoneText');
+      if (activeTerm === 'winter') {
+        bannerText.innerHTML = '<strong>Mission College / WVC C2001 (CRN 10640):</strong> Async Winter runs <strong>Jan 4 – Jan 28, 2027</strong>. Pre-term days show Work 8:00 AM – 4:30 PM.';
+      } else {
+        bannerText.innerHTML = '<strong>SJSU Spring 2027:</strong> HIST 15, CCS 30, KIN 8 Scuba, plus online COMM 20, NUFS 16 &amp; POLS 3.';
+      }
+    }
+
+    function jumpToDate(targetDate) {
+      const diffDays = Math.round((targetDate - BASE_SATURDAY) / (1000 * 60 * 60 * 24));
+      weekOffset = Math.floor(diffDays / 7);
+      const dayIdx = ((diffDays % 7) + 7) % 7;
+      selectedDayId = DAY_ORDER[dayIdx];
+      renderTermSwitcher();
+      renderWeekHeader();
+      renderDayTabs();
+      renderScheduleCard();
+      renderThingsToDoCard();
+    }
+
+    document.getElementById('jumpDec28Btn').addEventListener('click', () => jumpToDate(new Date(2026, 11, 28)));
+    document.getElementById('jumpJan4Btn').addEventListener('click', () => {
+      activeTerm = 'winter';
+      localStorage.setItem(KEYS.term, activeTerm);
+      jumpToDate(new Date(2027, 0, 4));
+    });
+    document.getElementById('jumpJan28Btn').addEventListener('click', () => {
+      activeTerm = 'winter';
+      localStorage.setItem(KEYS.term, activeTerm);
+      jumpToDate(new Date(2027, 0, 28));
+    });
+
+    function renderWeekHeader() {
+      const sat = getSaturdayOfWeek(weekOffset);
+      const fri = new Date(sat);
+      fri.setDate(sat.getDate() + 6);
+      const fmt = (d) => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+      document.getElementById('weekRangeLabel').textContent = `${fmt(sat)} – ${fmt(fri)}`;
+      document.getElementById('jumpTodayBtn').classList.toggle('hidden', weekOffset === 0);
+    }
+
+    document.getElementById('prevWeekBtn').addEventListener('click', () => {
+      weekOffset -= 1;
+      renderTermSwitcher();
+      renderWeekHeader();
+      renderDayTabs();
+      renderScheduleCard();
+      renderThingsToDoCard();
+    });
+
+    document.getElementById('nextWeekBtn').addEventListener('click', () => {
+      weekOffset += 1;
+      renderTermSwitcher();
+      renderWeekHeader();
+      renderDayTabs();
+      renderScheduleCard();
+      renderThingsToDoCard();
+    });
+
+    document.getElementById('jumpTodayBtn').addEventListener('click', () => {
+      jumpToDate(new Date());
+    });
+
+    function renderDayTabs() {
+      const schedule = getActiveSchedule();
+      const container = document.getElementById('dayTabs');
+      const realToday = new Date();
+
+      container.innerHTML = schedule
+        .map((day) => {
+          const isActive = day.id === selectedDayId;
+          const dateObj = getDateForDayId(day.id);
+          const dayNum = dateObj.getDate();
+          const isToday = isSameCalendarDay(dateObj, realToday);
+          const holiday = FEDERAL_HOLIDAYS[formatIsoDate(dateObj)];
+          const payday = isPayday(dateObj);
+
+          return `
+            <button
+              type="button"
+              data-day-id="${day.id}"
+              class="shrink-0 min-w-[58px] rounded-xl px-2.5 py-2 text-xs font-semibold border transition active:scale-[0.97] ${
+                isActive
+                  ? 'bg-emerald-500 text-gray-950 border-emerald-400 shadow-md shadow-emerald-900/40'
+                  : isToday
+                    ? 'bg-emerald-500/15 text-emerald-200 border-emerald-400/50 hover:bg-emerald-500/25'
+                    : 'bg-white/[0.04] text-gray-300 border-white/10 hover:bg-white/[0.08]'
+              }"
+            >
+              <div class="flex flex-col items-center gap-0.5 leading-tight">
+                <span class="text-[10px] uppercase tracking-wide ${isActive ? 'text-gray-900/80' : 'text-gray-400'}">${day.short}</span>
+                <span class="text-sm font-extrabold tabular-nums">${dayNum}</span>
+                <div class="flex items-center gap-1 h-1.5">
+                  ${isToday ? `<span class="h-1.5 w-1.5 rounded-full ${isActive ? 'bg-gray-950' : 'bg-emerald-400'}"></span>` : ''}
+                  ${holiday ? `<span class="h-1.5 w-1.5 rounded-full bg-amber-400" title="${holiday}"></span>` : ''}
+                  ${payday ? `<span class="h-1.5 w-1.5 rounded-full bg-cyan-300" title="Payday"></span>` : ''}
+                </div>
+              </div>
+            </button>
+          `;
+        })
+        .join('');
+
+      container.querySelectorAll('button').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          selectedDayId = btn.dataset.dayId;
+          thingsToDoOpen = true;
+          renderDayTabs();
+          renderScheduleCard();
+          renderThingsToDoCard();
+        });
+      });
+    }
+
+    function renderScheduleCard() {
+      const schedule = getActiveSchedule();
+      const day = schedule.find((d) => d.id === selectedDayId) || schedule[0];
+      const dateObj = getDateForDayId(day.id);
+      const gfAway = isGfAwayOnDate(dateObj);
+      const isToday = isSameCalendarDay(dateObj, new Date());
+      const dateStr = dateObj.toLocaleDateString('en-US', {
+        weekday: 'long',
+        month: 'long',
+        day: 'numeric',
+        year: 'numeric',
+      });
+      document.getElementById('selectedDateSubtitle').textContent = isToday ? `${dateStr} • Today` : dateStr;
+
+      const holidayName = FEDERAL_HOLIDAYS[formatIsoDate(dateObj)];
+      const holidayBadge = document.getElementById('holidayBadge');
+      if (holidayName) {
+        holidayBadge.textContent = holidayName;
+        holidayBadge.classList.remove('hidden');
+      } else {
+        holidayBadge.classList.add('hidden');
+      }
+
+      document.getElementById('paydayBadge').classList.toggle('hidden', !isPayday(dateObj));
+
+      const tagEl = document.getElementById('daySummaryTag');
+      const rawTag = day.tag || 'Daily Plan';
+      const displayTag = gfAway && rawTag.toLowerCase().includes('gf') ? 'Reset & Prep' : rawTag;
+      tagEl.textContent = displayTag;
+      tagEl.className = `text-[11px] font-medium px-2.5 py-0.5 rounded-full border ${TAG_COLOR_CLASSES[day.tagColor] || TAG_COLOR_CLASSES.emerald}`;
+
+      const visibleItems = (day.items || []).filter((item) => !(gfAway && isGfScheduleItem(item)));
+
+      const card = document.getElementById('scheduleCard');
+      card.innerHTML = visibleItems
+        .map((item) => {
+          const style = TYPE_STYLES[item.type] || TYPE_STYLES.rest;
+          const mapsQuery = inferMapsQueryForItem(item);
+          const mapsBtnHtml = mapsQuery
+            ? `
+              <a
+                href="${buildAppleMapsUrl(mapsQuery)}"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="mt-2 inline-flex items-center gap-1.5 rounded-lg border border-teal-400/35 bg-teal-500/15 hover:bg-teal-500/25 px-2.5 py-1 text-[11px] font-semibold text-teal-200 transition active:scale-[0.97]"
+              >
+                Apple Maps: ${mapsQuery.split(',')[0]}
+              </a>
+            `
+            : '';
+          return `
+            <div class="flex items-start gap-3">
+              <div class="flex flex-col items-center pt-1.5">
+                <span class="h-2.5 w-2.5 rounded-full ${style.dot} ring-4 ring-white/5"></span>
+              </div>
+              <div class="flex-1 min-w-0 pb-3 border-b border-white/5 last:border-0 last:pb-0">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[11px] font-semibold text-gray-400 tabular-nums">${item.time}</span>
+                  <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full border ${style.badge}">${style.label}</span>
+                </div>
+                <div class="text-sm font-semibold text-white mt-0.5 leading-snug">${item.title}</div>
+                <div class="text-xs text-gray-400 mt-0.5">${item.sub || ''}</div>
+                ${mapsBtnHtml}
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function renderThingsToDoCard() {
+      const schedule = getActiveSchedule();
+      const day = schedule.find((d) => d.id === selectedDayId) || schedule[0];
+      const dateObj = getDateForDayId(day.id);
+      const gfAway = isGfAwayOnDate(dateObj);
+      const rawIdeas = THINGS_TO_DO[day.id] || THINGS_TO_DO.sun;
+      const ideas = gfAway ? rawIdeas.filter((idea) => !isGfScheduleItem(idea)) : rawIdeas;
+      const dateShort = dateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+
+      document.getElementById('thingsToDoTitle').textContent = `Things to Do — ${day.full} (${dateShort})`;
+      document.getElementById('toggleThingsToDoBtn').textContent = thingsToDoOpen ? 'Hide' : 'Show';
+
+      const list = document.getElementById('thingsToDoList');
+      if (!thingsToDoOpen) {
+        list.classList.add('hidden');
+        return;
+      }
+      list.classList.remove('hidden');
+
+      if (ideas.length === 0) {
+        list.innerHTML = `<div class="rounded-xl border border-white/10 bg-black/25 p-3 text-xs text-gray-400 col-span-full">No extra suggestions for this day.</div>`;
+        return;
+      }
+
+      list.innerHTML = ideas
+        .map((idea, idx) => {
+          const mapsLink = idea.mapsQuery
+            ? `<a href="${buildAppleMapsUrl(idea.mapsQuery)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center rounded-lg border border-white/15 bg-white/5 hover:bg-teal-500/20 px-2.5 py-1.5 text-[11px] font-semibold text-teal-200 transition">Apple Maps</a>`
+            : '';
+          return `
+            <div class="rounded-xl border border-white/10 bg-black/25 p-3 flex flex-col justify-between gap-2.5">
+              <div>
+                <div class="text-[10px] font-semibold text-teal-300/90 tabular-nums">${idea.time}</div>
+                <div class="text-xs font-bold text-white mt-0.5">${idea.title}</div>
+                <div class="text-[11px] text-gray-400 mt-0.5">${idea.sub}</div>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button type="button" data-add-idea="${idx}" class="flex-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-gray-950 font-bold text-[11px] py-1.5 transition active:scale-[0.97]">+ Add to Day</button>
+                ${mapsLink}
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+
+      list.querySelectorAll('[data-add-idea]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idea = ideas[Number(btn.dataset.addIdea)];
+          if (!idea) return;
+          const wk = getWeekKey();
+          const base = JSON.parse(JSON.stringify(getActiveSchedule()));
+          const targetDay = base.find((d) => d.id === selectedDayId);
+          if (!targetDay) return;
+          targetDay.items.push({
+            time: idea.time,
+            title: idea.title,
+            sub: idea.sub,
+            type: idea.type,
+            mapsQuery: idea.mapsQuery || '',
+          });
+          scheduleOverrides[wk] = base;
+          localStorage.setItem(KEYS.overrides, JSON.stringify(scheduleOverrides));
+          renderTermSwitcher();
+          renderScheduleCard();
+          showToast(`Added "${idea.title}" to ${day.short}`);
+        });
+      });
+    }
+
+    document.getElementById('toggleThingsToDoBtn').addEventListener('click', () => {
+      thingsToDoOpen = !thingsToDoOpen;
+      renderThingsToDoCard();
+    });
+
+    function resetActiveWeekSchedule() {
+      delete scheduleOverrides[getWeekKey()];
+      localStorage.setItem(KEYS.overrides, JSON.stringify(scheduleOverrides));
+      renderTermSwitcher();
+      renderScheduleCard();
+      showToast('Reset this week to default');
+    }
+
+    document.getElementById('resetScheduleBtn').addEventListener('click', resetActiveWeekSchedule);
+    document.getElementById('assistantResetBtn').addEventListener('click', resetActiveWeekSchedule);
+
+    // =========================================================
+    // 6. VIEW TABS & BOOK TRACKER
+    // =========================================================
+    document.querySelectorAll('.view-tab').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.view;
+        document.querySelectorAll('.view-tab').forEach((b) => {
+          const isAct = b.dataset.view === target;
+          b.className = isAct
+            ? 'view-tab shrink-0 rounded-xl px-3.5 py-2 text-xs font-bold border transition bg-emerald-500 text-gray-950 border-emerald-400 flex items-center gap-1.5'
+            : 'view-tab shrink-0 rounded-xl px-3.5 py-2 text-xs font-bold border transition bg-white/[0.04] text-gray-300 border-white/10 hover:bg-white/[0.08] flex items-center gap-1.5';
+        });
+        document.querySelectorAll('.view-panel').forEach((p) => {
+          p.classList.toggle('hidden', p.id !== `view-${target}`);
+        });
+      });
+    });
+
+    document.getElementById('bookChapterInput').value = bookState.chapter || '';
+    document.getElementById('bookPageInput').value = bookState.page || '';
+    document.getElementById('bookNoteInput').value = bookState.note || '';
+    document.getElementById('saveBookBtn').addEventListener('click', () => {
+      bookState = {
+        chapter: document.getElementById('bookChapterInput').value.trim(),
+        page: document.getElementById('bookPageInput').value.trim(),
+        note: document.getElementById('bookNoteInput').value.trim(),
+      };
+      localStorage.setItem(KEYS.book, JSON.stringify(bookState));
+      showToast('Reading progress saved');
+    });
+
+    // =========================================================
+    // 7. GYM & ABS TRACKER + SAUNA TIMER
+    // =========================================================
+    const WORKOUTS = {
+      upperA: {
+        label: 'Day 1 (Mon)',
+        exercises: [
+          { id: 'ua1', name: 'Dumbbell Bench Press', sets: '3 × 6–8 reps', note: 'Heavy, controlled lower' },
+          { id: 'ua2', name: 'Incline Dumbbell Press', sets: '3 × 8 reps', note: 'Upper chest focus' },
+          { id: 'ua3', name: 'Seated Dumbbell Shoulder Press', sets: '3 × 8 reps', note: 'Keep core braced' },
+          { id: 'ua4', name: 'Pec Deck / Cable Fly', sets: '3 × 10–12 reps', note: 'Full stretch & squeeze' },
+          { id: 'ua5', name: 'Cable Rope Tricep Pushdown', sets: '3 × 10 reps', note: 'Spread rope at bottom' },
+          { id: 'ua6', name: 'Hanging Leg Raises', sets: '3 × 12–15 reps', note: 'Curl pelvis up for abs' },
+          { id: 'ua7', name: 'Sauna Recovery Session', sets: '12 minutes', note: 'Use the Sauna Timer below', saunaMins: 12 },
+        ],
+      },
+      lower: {
+        label: 'Day 2 (Thu)',
+        exercises: [
+          { id: 'lw1', name: 'Leg Press or Squat', sets: '3 × 6–8 reps', note: 'Full depth, strong drive' },
+          { id: 'lw2', name: 'Romanian Deadlift', sets: '3 × 8–10 reps', note: 'Hinge hips, feel hamstrings' },
+          { id: 'lw3', name: 'Leg Extension', sets: '3 × 10–12 reps', note: 'Pause at top' },
+          { id: 'lw4', name: 'Hamstring Curl', sets: '3 × 10–12 reps', note: 'Slow eccentric' },
+          { id: 'lw5', name: 'Cable Crunches', sets: '3 × 12–15 reps', note: 'Weighted abs builder' },
+          { id: 'lw6', name: 'Plank', sets: '3 × 60 sec', note: 'Squeeze glutes & core' },
+          { id: 'lw7', name: 'Sauna Recovery Session', sets: '12–15 minutes', note: 'Use the Sauna Timer below', saunaMins: 15 },
+        ],
+      },
+      upperB: {
+        label: 'Day 3 (Fri)',
+        exercises: [
+          { id: 'ub1', name: 'Lat Pulldown or Pull-Ups', sets: '3 × 8 reps', note: 'Pull elbows to pockets' },
+          { id: 'ub2', name: 'Seated Cable Row', sets: '3 × 8–10 reps', note: 'Chest tall, squeeze back' },
+          { id: 'ub3', name: 'Lateral Raises', sets: '3 × 12–15 reps', note: 'Light & strict for width' },
+          { id: 'ub4', name: 'Face Pulls', sets: '3 × 12 reps', note: 'Rear delts & posture' },
+          { id: 'ub5', name: 'Dumbbell Bicep Curls', sets: '3 × 10 reps', note: 'No swinging' },
+          { id: 'ub6', name: 'Bicycle Crunches / Decline Sit-Ups', sets: '3 × 15 reps', note: 'Slow & controlled' },
+          { id: 'ub7', name: 'Optional Sauna Session', sets: '10 minutes', note: 'Great wind-down', saunaMins: 10 },
+        ],
+      },
+    };
+
+    function renderWorkoutTabs() {
+      const container = document.getElementById('workoutTabs');
+      container.innerHTML = Object.entries(WORKOUTS)
+        .map(([key, w]) => {
+          const isActive = key === selectedWorkoutKey;
+          return `
+            <button type="button" data-workout-key="${key}" class="rounded-xl border p-2.5 text-left transition active:scale-[0.98] ${
+              isActive ? 'border-emerald-400/60 bg-emerald-500/15 text-white' : 'border-white/10 bg-white/[0.03] text-gray-400 hover:bg-white/[0.06]'
+            }">
+              <div class="text-[10px] font-semibold uppercase tracking-wide ${isActive ? 'text-emerald-300' : 'text-gray-500'}">${w.label}</div>
+              <div class="text-xs font-bold mt-0.5 truncate">${key === 'upperA' ? 'Upper A' : key === 'lower' ? 'Lower & Core' : 'Upper B'}</div>
+            </button>
+          `;
+        })
+        .join('');
+
+      container.querySelectorAll('button').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          selectedWorkoutKey = btn.dataset.workoutKey;
+          renderWorkoutTabs();
+          renderExerciseList();
+        });
+      });
+    }
+
+    function renderExerciseList() {
+      const workout = WORKOUTS[selectedWorkoutKey];
+      const total = workout.exercises.length;
+      const done = workout.exercises.filter((ex) => !!checkedExercises[ex.id]).length;
+      const pct = Math.round((done / total) * 100);
+
+      document.getElementById('workoutProgressLabel').textContent = `${done} of ${total} completed`;
+      document.getElementById('workoutProgressPct').textContent = `${pct}%`;
+      document.getElementById('workoutProgressBar').style.width = `${pct}%`;
+
+      const list = document.getElementById('exerciseList');
+      list.innerHTML = workout.exercises
+        .map((ex) => {
+          const isDone = !!checkedExercises[ex.id];
+          return `
+            <div data-exercise-id="${ex.id}" class="exercise-card ${isDone ? 'completed' : ''} flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.03] hover:bg-white/[0.05] p-3 cursor-pointer transition select-none">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="h-6 w-6 shrink-0 rounded-lg border-2 flex items-center justify-center transition ${
+                  isDone ? 'bg-emerald-500 border-emerald-400 text-gray-950' : 'border-white/25 bg-transparent text-transparent'
+                }">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+                  </svg>
+                </div>
+                <div class="min-w-0">
+                  <div class="exercise-title text-sm font-semibold text-white truncate">${ex.name}</div>
+                  <div class="text-[11px] text-gray-400">${ex.note}</div>
+                </div>
+              </div>
+              <div class="shrink-0 text-right flex flex-col items-end gap-1">
+                <span class="text-xs font-bold text-emerald-300 tabular-nums">${ex.sets}</span>
+                ${ex.saunaMins ? `<button type="button" data-quick-sauna="${ex.saunaMins}" class="text-[10px] font-semibold text-teal-300 bg-teal-500/15 hover:bg-teal-500/25 border border-teal-500/30 rounded-md px-2 py-0.5">Set ${ex.saunaMins}m</button>` : ''}
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+
+      list.querySelectorAll('.exercise-card').forEach((card) => {
+        card.addEventListener('click', (e) => {
+          const quickBtn = e.target.closest('[data-quick-sauna]');
+          if (quickBtn) {
+            setSaunaPreset(Number(quickBtn.dataset.quickSauna));
+            document.getElementById('saunaDisplay').scrollIntoView({ behavior: 'smooth', block: 'center' });
+            showToast(`Sauna timer set to ${quickBtn.dataset.quickSauna} min`);
+            return;
+          }
+          const id = card.dataset.exerciseId;
+          checkedExercises[id] = !checkedExercises[id];
+          localStorage.setItem(KEYS.workouts, JSON.stringify(checkedExercises));
+          renderExerciseList();
+        });
+      });
+    }
+
+    document.getElementById('resetWorkoutBtn').addEventListener('click', () => {
+      WORKOUTS[selectedWorkoutKey].exercises.forEach((ex) => delete checkedExercises[ex.id]);
+      localStorage.setItem(KEYS.workouts, JSON.stringify(checkedExercises));
+      renderExerciseList();
+      showToast('Workout day reset');
+    });
+
+    // Sauna Timer
+    let saunaDefaultSeconds = 12 * 60;
+    let saunaRemainingSeconds = saunaDefaultSeconds;
+    let saunaInterval = null;
+    const saunaDisplay = document.getElementById('saunaDisplay');
+    const saunaStatus = document.getElementById('saunaStatus');
+    const saunaStartBtn = document.getElementById('saunaStartBtn');
+
+    function updateSaunaUI() {
+      const m = Math.floor(saunaRemainingSeconds / 60);
+      const s = saunaRemainingSeconds % 60;
+      saunaDisplay.textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function setSaunaPreset(mins) {
+      clearInterval(saunaInterval);
+      saunaInterval = null;
+      saunaDefaultSeconds = mins * 60;
+      saunaRemainingSeconds = saunaDefaultSeconds;
+      saunaStartBtn.textContent = 'Start';
+      saunaStatus.textContent = 'Ready when you step in';
+      updateSaunaUI();
+      document.querySelectorAll('.sauna-preset').forEach((btn) => {
+        const isSel = Number(btn.dataset.saunaMins) === mins;
+        btn.className = isSel
+          ? 'sauna-preset rounded-lg border border-teal-400/50 bg-teal-500/20 px-2.5 py-1 text-xs font-semibold text-teal-200 transition'
+          : 'sauna-preset rounded-lg border border-white/10 bg-white/5 hover:bg-teal-500/20 px-2.5 py-1 text-xs font-semibold text-gray-200 transition';
+      });
+    }
+
+    document.querySelectorAll('.sauna-preset').forEach((btn) => {
+      btn.addEventListener('click', () => setSaunaPreset(Number(btn.dataset.saunaMins)));
+    });
+
+    saunaStartBtn.addEventListener('click', () => {
+      if (saunaInterval) {
+        clearInterval(saunaInterval);
+        saunaInterval = null;
+        saunaStartBtn.textContent = 'Resume';
+        saunaStatus.textContent = 'Paused';
+        return;
+      }
+      if (saunaRemainingSeconds <= 0) saunaRemainingSeconds = saunaDefaultSeconds;
+      saunaStartBtn.textContent = 'Pause';
+      saunaStatus.textContent = 'In session — breathe steady';
+      saunaInterval = setInterval(() => {
+        saunaRemainingSeconds -= 1;
+        updateSaunaUI();
+        if (saunaRemainingSeconds <= 0) {
+          clearInterval(saunaInterval);
+          saunaInterval = null;
+          saunaStartBtn.textContent = 'Start';
+          saunaStatus.textContent = 'Done! Drink 16–20 oz water.';
+          showToast('Sauna complete! Hydrate up.');
+        }
+      }, 1000);
+    });
+
+    document.getElementById('saunaResetBtn').addEventListener('click', () => {
+      clearInterval(saunaInterval);
+      saunaInterval = null;
+      saunaRemainingSeconds = saunaDefaultSeconds;
+      saunaStartBtn.textContent = 'Start';
+      saunaStatus.textContent = 'Ready when you step in';
+      updateSaunaUI();
+    });
+
+    // =========================================================
+    // 8. PAYCHECK SPLIT CALCULATOR
+    // =========================================================
+    const paycheckInput = document.getElementById('paycheckInput');
+    const gasTanksInput = document.getElementById('gasTanksInput');
+    const modePropBtn = document.getElementById('modeProportionalBtn');
+    const modeFixedBtn = document.getElementById('modeFixedBtn');
+
+    paycheckInput.value = moneyState.paycheck ?? 1100;
+    gasTanksInput.value = moneyState.tanks ?? 1;
+
+    function renderPaycheckCalc() {
+      const check = Math.max(0, Number(paycheckInput.value) || 0);
+      const tanks = Math.max(0, Number(gasTanksInput.value) || 0);
+      const gasCost = tanks * 45;
+      const mode = moneyState.mode || 'proportional';
+
+      modePropBtn.className = mode === 'proportional'
+        ? 'rounded-md px-2.5 py-1 text-[11px] font-bold bg-emerald-500 text-gray-950'
+        : 'rounded-md px-2.5 py-1 text-[11px] font-bold text-gray-300';
+      modeFixedBtn.className = mode === 'fixed'
+        ? 'rounded-md px-2.5 py-1 text-[11px] font-bold bg-emerald-500 text-gray-950'
+        : 'rounded-md px-2.5 py-1 text-[11px] font-bold text-gray-300';
+
+      let stocks = 0, roth = 0, everbank = 0, spend = 0;
+      if (mode === 'proportional') {
+        stocks = check * (50 / 1100);
+        roth = check * (50 / 1100);
+        everbank = check * (450 / 1100);
+        spend = Math.max(0, check - stocks - roth - everbank);
+      } else {
+        stocks = Math.min(50, check);
+        roth = Math.min(50, Math.max(0, check - stocks));
+        const rem = Math.max(0, check - stocks - roth);
+        everbank = rem * (450 / 1000);
+        spend = Math.max(0, rem - everbank);
+      }
+
+      const fmt = (n) => `$${n.toFixed(2)}`;
+      document.getElementById('outStocks').textContent = fmt(stocks);
+      document.getElementById('outRoth').textContent = fmt(roth);
+      document.getElementById('outEverbank').textContent = fmt(everbank);
+      document.getElementById('outSpend').textContent = fmt(spend);
+
+      const pct = (n) => (check > 0 ? `${((n / check) * 100).toFixed(1)}%` : '0.0%');
+      document.getElementById('outStocksPct').textContent = pct(stocks);
+      document.getElementById('outRothPct').textContent = pct(roth);
+      document.getElementById('outEverbankPct').textContent = pct(everbank);
+
+      const remainingAfterGas = spend - gasCost;
+      document.getElementById('outGasNote').textContent =
+        remainingAfterGas >= 0
+          ? `~$${gasCost} gas • $${remainingAfterGas.toFixed(0)} left`
+          : `Gas ($${gasCost}) exceeds Spend by $${Math.abs(remainingAfterGas).toFixed(0)}`;
+
+      const nextPay = getNextPayday(new Date());
+      document.getElementById('nextPaydayLabel').textContent = `Next: ${nextPay.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`;
+
+      moneyState = { paycheck: check, tanks, mode };
+      localStorage.setItem(KEYS.money, JSON.stringify(moneyState));
+    }
+
+    paycheckInput.addEventListener('input', renderPaycheckCalc);
+    gasTanksInput.addEventListener('input', renderPaycheckCalc);
+    modePropBtn.addEventListener('click', () => { moneyState.mode = 'proportional'; renderPaycheckCalc(); });
+    modeFixedBtn.addEventListener('click', () => { moneyState.mode = 'fixed'; renderPaycheckCalc(); });
+
+    // =========================================================
+    // 9. CANVAS FEEDS & .ICS IMPORTER
+    // =========================================================
+    function copyTextFallback(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try { document.execCommand('copy'); } finally { document.body.removeChild(ta); }
+    }
+
+    document.querySelectorAll('.copy-feed-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        copyTextFallback(btn.dataset.copyFeed);
+        const orig = btn.textContent;
+        btn.textContent = 'Copied!';
+        showToast('Canvas feed link copied!');
+        setTimeout(() => { btn.textContent = orig; }, 1800);
+      });
+    });
+
+    function parseIcsDate(raw) {
+      if (!raw) return null;
+      const clean = raw.trim().replace(/[^0-9TZ]/g, '');
+      const y = parseInt(clean.slice(0, 4), 10);
+      const m = parseInt(clean.slice(4, 6), 10) - 1;
+      const d = parseInt(clean.slice(6, 8), 10);
+      if (isNaN(y) || isNaN(m) || isNaN(d)) return null;
+      if (clean.includes('T') && clean.length >= 13) {
+        const hh = parseInt(clean.slice(9, 11), 10);
+        const mm = parseInt(clean.slice(11, 13), 10);
+        return clean.endsWith('Z') ? new Date(Date.UTC(y, m, d, hh, mm)) : new Date(y, m, d, hh, mm);
+      }
+      return new Date(y, m, d);
+    }
+
+    function parseIcsContent(icsText, schoolLabel) {
+      const unfolded = icsText.replace(/\r?\n[ \t]/g, '');
+      const blocks = unfolded.split('BEGIN:VEVENT').slice(1);
+      const events = [];
+      blocks.forEach((block) => {
+        const endIdx = block.indexOf('END:VEVENT');
+        const body = endIdx >= 0 ? block.slice(0, endIdx) : block;
+        const lines = body.split(/\r?\n/);
+        let summary = '', dtstart = '', description = '';
+        lines.forEach((line) => {
+          if (line.startsWith('SUMMARY')) summary = line.split(':').slice(1).join(':').trim();
+          else if (line.startsWith('DTSTART')) dtstart = line.split(':').slice(1).join(':').trim();
+          else if (line.startsWith('DESCRIPTION')) description = line.split(':').slice(1).join(':').replace(/\\n/g, ' ').trim();
+        });
+        const parsedDate = parseIcsDate(dtstart);
+        if (summary && parsedDate) {
+          events.push({
+            id: `${schoolLabel}-${summary}-${parsedDate.getTime()}`,
+            school: schoolLabel,
+            summary: summary.replace(/\\,/g, ','),
+            description: description.replace(/\\,/g, ',').slice(0, 140),
+            timestamp: parsedDate.getTime(),
+            allDay: !dtstart.includes('T'),
+          });
+        }
+      });
+      return events;
+    }
+
+    function handleIcsUpload(inputEl, schoolLabel) {
+      inputEl.addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const parsed = parseIcsContent(String(reader.result || ''), schoolLabel);
+          const others = canvasEvents.filter((ev) => ev.school !== schoolLabel);
+          canvasEvents = [...others, ...parsed].sort((a, b) => a.timestamp - b.timestamp);
+          localStorage.setItem(KEYS.canvas, JSON.stringify(canvasEvents));
+          renderCanvasEvents();
+          showToast(`Imported ${parsed.length} ${schoolLabel} events`);
+        };
+        reader.readAsText(file);
+        inputEl.value = '';
+      });
+    }
+
+    handleIcsUpload(document.getElementById('sjsuIcsInput'), 'SJSU');
+    handleIcsUpload(document.getElementById('wvcIcsInput'), 'WVC');
+
+    document.getElementById('clearCanvasBtn').addEventListener('click', () => {
+      canvasEvents = [];
+      localStorage.setItem(KEYS.canvas, JSON.stringify(canvasEvents));
+      renderCanvasEvents();
+      showToast('Canvas deadlines cleared');
+    });
+
+    document.querySelectorAll('.school-filter').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        schoolFilter = btn.dataset.schoolFilter;
+        document.querySelectorAll('.school-filter').forEach((b) => {
+          const act = b.dataset.schoolFilter === schoolFilter;
+          b.className = act
+            ? 'school-filter rounded-lg px-2.5 py-1 text-xs font-semibold bg-emerald-500 text-gray-950'
+            : 'school-filter rounded-lg px-2.5 py-1 text-xs font-semibold bg-white/[0.05] text-gray-300 border border-white/10';
+        });
+        renderCanvasEvents();
+      });
+    });
+
+    function renderCanvasEvents() {
+      const container = document.getElementById('canvasEventsList');
+      const now = Date.now() - 24 * 60 * 60 * 1000;
+      const filtered = canvasEvents
+        .filter((ev) => (schoolFilter === 'ALL' ? true : ev.school === schoolFilter))
+        .filter((ev) => ev.timestamp >= now)
+        .slice(0, 40);
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="rounded-2xl border border-white/10 bg-white/[0.02] p-6 text-center text-xs text-gray-400">No upcoming Canvas deadlines loaded yet. Upload your SJSU or West Valley <code>.ics</code> file above.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered
+        .map((ev) => {
+          const d = new Date(ev.timestamp);
+          const dateStr = d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+          const timeStr = ev.allDay ? 'All Day' : d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+          const badgeCls = ev.school === 'SJSU' ? 'bg-sky-500/15 text-sky-300 border-sky-500/30' : 'bg-teal-500/15 text-teal-300 border-teal-500/30';
+          return `
+            <div class="rounded-xl border border-white/10 bg-white/[0.03] p-3 flex items-start justify-between gap-3">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2 mb-1">
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${badgeCls}">${ev.school}</span>
+                  <span class="text-[11px] text-gray-400 tabular-nums">${dateStr} &bull; ${timeStr}</span>
+                </div>
+                <div class="text-sm font-semibold text-white leading-snug">${ev.summary}</div>
+                ${ev.description ? `<p class="text-[11px] text-gray-400 mt-1 line-clamp-2">${ev.description}</p>` : ''}
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    // =========================================================
+    // 10. GEMINI AI SCHEDULE ASSISTANT (WEEK-SCOPED)
+    // =========================================================
+    const chatMessages = document.getElementById('chatMessages');
+    const chatForm = document.getElementById('chatForm');
+    const chatInput = document.getElementById('chatInput');
+    const chatSendBtn = document.getElementById('chatSendBtn');
+
+    function appendChatBubble(role, text) {
+      const div = document.createElement('div');
+      div.className = role === 'user'
+        ? 'ml-auto chat-bubble-user rounded-2xl rounded-tr-sm px-3.5 py-2.5 text-xs font-medium leading-relaxed max-w-[85%]'
+        : 'chat-bubble-ai rounded-2xl rounded-tl-sm px-3.5 py-2.5 text-xs leading-relaxed max-w-[90%]';
+      div.textContent = text;
+      chatMessages.appendChild(div);
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    async function callGeminiScheduleAssistant(userRequest) {
+      const apiKey = '';
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+      const currentSchedule = getActiveSchedule();
+      const satDate = getSaturdayOfWeek(weekOffset);
+      const gfAwayNote = isGfAwayOnDate(satDate)
+        ? 'GF is away until Jan 23, 2027 — do NOT add GF/date blocks on dates before 2027-01-23.'
+        : 'GF is back at South Parking Lot SJSU.';
+
+      const systemPrompt = `You are a schedule assistant for a student (Term: ${activeTerm === 'winter' ? 'Winter 2027 WVC/Mission C2001 CRN 10640' : 'Spring 2027 SJSU'}).
+${gfAwayNote}
+Modify the active week's JSON schedule based on the user's request while keeping core goals balanced (work 8:00 AM - 4:30 PM on weekdays, 3-day gym + sauna, study, JL Collins reading 9:30-10:00 PM, sleep 10:30 PM).
+Always include a "mapsQuery" string on any trip or destination item so the app renders a 1-tap Apple Maps button.
+Return strictly valid JSON: {"explanation":"...","updatedSchedule":[...]}`;
+
+      const payload = {
+        contents: [{ role: 'user', parts: [{ text: `Week schedule:\n${JSON.stringify(currentSchedule)}\n\nRequest:\n${userRequest}` }] }],
+        systemInstruction: { parts: [{ text: systemPrompt }] },
+        generationConfig: { responseMimeType: 'application/json' },
+      };
+
+      let delay = 1000;
+      for (let i = 0; i < 3; i++) {
+        try {
+          const res = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!rawText) throw new Error('Empty response');
+          return JSON.parse(rawText);
+        } catch (err) {
+          if (i === 2) throw err;
+          await new Promise((r) => setTimeout(r, delay));
+          delay *= 2;
+        }
+      }
+    }
+
+    async function handleChatSubmit(text) {
+      const trimmed = text.trim();
+      if (!trimmed) return;
+      appendChatBubble('user', trimmed);
+      chatInput.value = '';
+      chatSendBtn.disabled = true;
+      chatSendBtn.textContent = '...';
+
+      try {
+        const result = await callGeminiScheduleAssistant(trimmed);
+        if (Array.isArray(result.updatedSchedule) && result.updatedSchedule.length === 7) {
+          scheduleOverrides[getWeekKey()] = result.updatedSchedule;
+          localStorage.setItem(KEYS.overrides, JSON.stringify(scheduleOverrides));
+          renderTermSwitcher();
+          renderScheduleCard();
+          showToast('Week updated by AI!');
+        }
+        appendChatBubble('ai', result.explanation || 'Updated this week.');
+      } catch (e) {
+        appendChatBubble('ai', 'Could not reach Gemini API right now. Try again in a moment.');
+      } finally {
+        chatSendBtn.disabled = false;
+        chatSendBtn.textContent = 'Send';
+      }
+    }
+
+    chatForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      handleChatSubmit(chatInput.value);
+    });
+
+    document.querySelectorAll('.quick-prompt').forEach((btn) => {
+      btn.addEventListener('click', () => handleChatSubmit(btn.textContent));
+    });
+
+    // =========================================================
+    // 11. INITIAL RENDER
+    // =========================================================
+    renderTermSwitcher();
+    renderWeekHeader();
+    renderDayTabs();
+    renderScheduleCard();
+    renderThingsToDoCard();
+    renderWorkoutTabs();
+    renderExerciseList();
+    updateSaunaUI();
+    renderPaycheckCalc();
+    renderCanvasEvents();
+  </script>
+</body>
+</html>
